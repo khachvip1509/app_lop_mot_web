@@ -2,7 +2,7 @@ window.SUBJECT_BANK = {
   "alphabet": {
     "name": "Chữ cái & âm",
     "icon": "🔤",
-    "desc": "Nhận biết âm đầu và chữ cái tiếng Việt.",
+    "desc": "Nhận biết âm đầu, nguyên âm đôi và chữ cái tiếng Việt.",
     "questions": [
       { "q": "Từ “áo” bắt đầu bằng chữ nào?", "a": ["â", "a", "ă", "b"], "ok": 1, "ex": "“áo” bắt đầu bằng chữ a." },
       { "q": "Từ “ăn” bắt đầu bằng chữ nào?", "a": ["b", "â", "ă", "a"], "ok": 2, "ex": "“ăn” bắt đầu bằng chữ ă." },
@@ -30,14 +30,14 @@ window.SUBJECT_BANK = {
       { "q": "Từ “táo” bắt đầu bằng chữ nào?", "a": ["t", "ă", "â", "a"], "ok": 0, "ex": "“táo” bắt đầu bằng chữ t." },
       { "q": "Từ “ủng” bắt đầu bằng chữ nào?", "a": ["â", "u", "a", "ă"], "ok": 1, "ex": "“ủng” bắt đầu bằng chữ u." },
       { "q": "Từ “ướt” bắt đầu bằng chữ nào?", "a": ["â", "a", "ă", "ư"], "ok": 3, "ex": "“ướt” bắt đầu bằng chữ ư." },
-      { "q": "Từ “vở” bắt đầu bằng chữ nào?", "a": ["v", "ă", "a", "â"], "ok": 0, "ex": "“vở” bắt đầu bằng chữ v." },
-      { "q": "Từ “xe” bắt đầu bằng chữ nào?", "a": ["â", "a", "x", "ă"], "ok": 2, "ex": "“xe” bắt đầu bằng chữ x." }
+      { "q": "Trong bảng chữ cái tiếng Việt, chữ cái nào đứng liền sau chữ 'đ'?", "a": ["d", "e", "ê", "g"], "ok": 1, "ex": "Thứ tự chữ cái: d, đ, e, ê..." },
+      { "q": "Tiếng “nghiêng” có âm đầu là gì?", "a": ["ng", "ngh", "nh", "gh"], "ok": 1, "ex": "Trước nguyên âm i, e, ê ta viết âm đầu là ngh." }
     ]
   },
   "rhyme": {
     "name": "Ghép âm & vần",
     "icon": "🧩",
-    "desc": "Ghép âm đầu với vần để tạo tiếng.",
+    "desc": "Ghép âm đầu với vần và dấu thanh để tạo tiếng.",
     "questions": [
       { "q": "B + A ghép thành tiếng nào?", "a": ["ba", "bo", "bi", "bu"], "ok": 0, "ex": "Ghép lại được tiếng “ba”." },
       { "q": "C + A ghép thành tiếng nào?", "a": ["ca", "co", "ci", "cu"], "ok": 0, "ex": "Ghép lại được tiếng “ca”." },
@@ -59,7 +59,7 @@ window.SUBJECT_BANK = {
   "word": {
     "name": "Từ ngữ",
     "icon": "🐱",
-    "desc": "Mở rộng vốn từ theo chủ điểm gần gũi.",
+    "desc": "Mở rộng vốn từ theo chủ điểm, từ đồng nghĩa và trái nghĩa.",
     "questions": [
       { "q": "Từ nào chỉ con vật?", "a": ["con mèo", "cái bàn", "bông hoa", "quyển vở"], "ok": 0, "ex": "Con mèo là con vật." },
       { "q": "Từ nào chỉ đồ dùng học tập?", "a": ["bút chì", "con cá", "chạy", "đẹp"], "ok": 0, "ex": "Bút chì là đồ dùng học tập." },
@@ -68,49 +68,44 @@ window.SUBJECT_BANK = {
       { "q": "Từ nào chỉ người trong gia đình?", "a": ["mẹ", "bút", "hoa", "chim"], "ok": 0, "ex": "Mẹ là người trong gia đình." },
       { "q": "Từ trái nghĩa với “cao” là?", "a": ["thấp", "dài", "to", "nhanh"], "ok": 0, "ex": "Cao trái nghĩa với thấp." },
       { "q": "Từ trái nghĩa với “nóng” là?", "a": ["lạnh", "ấm", "đỏ", "mềm"], "ok": 0, "ex": "Nóng trái nghĩa với lạnh." },
-      { "q": "Từ nào cùng nhóm với “cam”?","a": ["táo", "bút", "mèo", "bàn"], "ok": 0, "ex": "Cam và táo đều là quả." }
+      { "q": "Từ trái nghĩa với “chăm chỉ” là?", "a": ["lười biếng", "ngoan ngoãn", "nhanh nhẹn", "vui vẻ"], "ok": 0, "ex": "Chăm chỉ trái nghĩa với lười biếng." },
+      { "q": "Từ nào không cùng nhóm với các từ còn lại: hoa hồng, hoa cúc, hoa mai, cái thước?", "a": ["cái thước", "hoa hồng", "hoa cúc", "hoa mai"], "ok": 0, "ex": "Cái thước là đồ dùng học tập, các từ kia là các loài hoa." }
     ]
   },
   "spelling": {
     "name": "Chính tả",
     "icon": "✏️",
-    "desc": "Âm đầu, vần và dấu thanh thường gặp.",
+    "desc": "Quy tắc chính tả c/k, g/gh, ng/ngh và dấu hỏi/ngã.",
     "questions": [
       { "q": "Điền c hay k: ...á", "a": ["c", "k", "q", "g"], "ok": 0, "ex": "“cá” viết bằng c." },
-      { "q": "Điền k hay c: ...ẹo", "a": ["k", "c", "q", "g"], "ok": 0, "ex": "“kẹo” viết bằng k." },
-      { "q": "Điền g hay gh: ...ế", "a": ["gh", "g", "ng", "ngh"], "ok": 0, "ex": "“ghế” viết bằng gh." },
-      { "q": "Điền ng hay ngh: ...ỉ", "a": ["ngh", "ng", "nh", "gh"], "ok": 0, "ex": "“nghỉ” viết bằng ngh." },
-      { "q": "Điền ch hay tr: ...im", "a": ["ch", "tr", "s", "x"], "ok": 0, "ex": "“chim” viết bằng ch." },
-      { "q": "Điền s hay x: ...e", "a": ["x", "s", "ch", "tr"], "ok": 0, "ex": "“xe” viết bằng x." },
-      { "q": "Từ nào viết đúng?", "a": ["quyển vở", "quển vở", "quyển vỡ", "qủyển vở"], "ok": 0, "ex": "“quyển vở” đúng chính tả." },
-      { "q": "Từ nào viết đúng?", "a": ["con chó", "con chố", "con tró", "con chóo"], "ok": 0, "ex": "“con chó” đúng chính tả." },
-      { "q": "Điền dấu: ma / má / mà. Từ chỉ mẹ là?", "a": ["má", "ma", "mà", "mạ"], "ok": 0, "ex": "“má” là cách gọi mẹ." }
+      { "q": "Điền k hay c: ...ẹo", "a": ["k", "c", "q", "g"], "ok": 0, "ex": "Trước e, ê, i viết là k: “kẹo”." },
+      { "q": "Điền g hay gh: ...ế", "a": ["gh", "g", "ng", "ngh"], "ok": 0, "ex": "Trước e, ê, i viết là gh: “ghế”." },
+      { "q": "Điền ng hay ngh: ...ỉ", "a": ["ngh", "ng", "nh", "gh"], "ok": 0, "ex": "Trước e, ê, i viết là ngh: “nghỉ”." },
+      { "q": "Từ nào viết đúng chính tả?", "a": ["quyển vở", "quển vở", "quyển vỡ", "qủyển vở"], "ok": 0, "ex": "“quyển vở” viết đúng chính tả." },
+      { "q": "Từ nào viết đúng chính tả?", "a": ["nghiêng ngả", "ngiêng ngả", "nghiêng ngã", "ngiêng ngã"], "ok": 0, "ex": "“nghiêng ngả” viết đúng chính tả." },
+      { "q": "Điền vào chỗ trống: “Con trâu đang ...... cỏ ngoài đồng.”", "a": ["gặm", "ghặm", "gậm", "ghậm"], "ok": 0, "ex": "Trước ă viết g: “gặm cỏ”." }
     ]
   },
   "reading": {
     "name": "Đọc hiểu",
     "icon": "📚",
-    "desc": "Đọc câu ngắn, tìm thông tin trực tiếp.",
+    "desc": "Đọc đoạn văn ngắn và trả lời câu hỏi nội dung.",
     "questions": [
       { "q": "Đọc: “Bé Lan tưới hoa.” Ai tưới hoa?", "a": ["Lan", "Mẹ", "Nam", "Bố"], "ok": 0, "ex": "Bé Lan tưới hoa." },
       { "q": "Đọc: “Con mèo nằm trên ghế.” Con mèo ở đâu?", "a": ["trên ghế", "dưới bàn", "ngoài sân", "trong bếp"], "ok": 0, "ex": "Con mèo nằm trên ghế." },
-      { "q": "Đọc: “Nam có một quả bóng đỏ.” Quả bóng màu gì?", "a": ["đỏ", "xanh", "vàng", "trắng"], "ok": 0, "ex": "Quả bóng màu đỏ." },
-      { "q": "Đọc: “Buổi sáng, Mai đi học.” Mai đi học khi nào?", "a": ["buổi sáng", "buổi trưa", "buổi tối", "ban đêm"], "ok": 0, "ex": "Mai đi học buổi sáng." },
-      { "q": "Đọc: “Bố mua ba quả cam.” Bố mua mấy quả?", "a": ["ba", "một", "hai", "bốn"], "ok": 0, "ex": "Bố mua ba quả cam." },
-      { "q": "Đọc: “Chú chim hót líu lo.” Con gì hót?", "a": ["chú chim", "con mèo", "con cá", "con chó"], "ok": 0, "ex": "Chú chim hót." }
+      { "q": "Đọc: “Buổi sáng, gà trống gáy vang đánh thức mọi người dậy.” Gà trống gáy vào lúc nào?", "a": ["buổi sáng", "buổi trưa", "buổi chiều", "ban đêm"], "ok": 0, "ex": "Gà trống gáy vào buổi sáng." },
+      { "q": "Đọc: “Trên cành bưởi, những chùm hoa trắng muốt tỏa hương thơm ngát.” Hoa bưởi có màu gì?", "a": ["trắng muốt", "vàng tươi", "đỏ thắm", "tím biếc"], "ok": 0, "ex": "Hoa bưởi màu trắng muốt." }
     ]
   },
   "sentence": {
     "name": "Câu & dấu câu",
     "icon": "💬",
-    "desc": "Nói, viết câu đơn giản và dùng dấu câu.",
+    "desc": "Nói, viết câu hoàn chỉnh và sử dụng dấu chấm, dấu hỏi.",
     "questions": [
-      { "q": "Cuối câu kể thường dùng dấu nào?", "a": [".", "?", "!", ";"], "ok": 0, "ex": "Câu kể thường kết thúc bằng dấu chấm." },
+      { "q": "Cuối câu kể thường dùng dấu nào?", "a": [".", "?", "!", ";"], "ok": 0, "ex": "Câu kể kết thúc bằng dấu chấm." },
       { "q": "Cuối câu hỏi dùng dấu nào?", "a": ["?", ".", "!", "/"], "ok": 0, "ex": "Câu hỏi kết thúc bằng dấu hỏi." },
       { "q": "Sắp xếp đúng: học / Bé / bài", "a": ["Bé học bài.", "Học bé bài.", "Bài bé học.", "Bé bài học."], "ok": 0, "ex": "Câu đúng là “Bé học bài.”" },
-      { "q": "Câu nào là câu hỏi?", "a": ["Bé có vui không?", "Bé đi học.", "Bé rất vui!", "Bé học bài."], "ok": 0, "ex": "Câu hỏi có dấu hỏi." },
-      { "q": "Từ nào cần viết hoa đầu câu?", "a": ["Bé", "bé", "bÉ", "BÉ"], "ok": 0, "ex": "Đầu câu cần viết hoa chữ cái đầu." },
-      { "q": "Sắp xếp đúng: mèo / Con / cá / ăn", "a": ["Con mèo ăn cá.", "Mèo con cá ăn.", "Ăn cá con mèo.", "Cá ăn con mèo."], "ok": 0, "ex": "Câu đúng là “Con mèo ăn cá.”" }
+      { "q": "Câu nào là câu hỏi?", "a": ["Bé có vui không?", "Bé đi học.", "Bé rất vui!", "Bé học bài."], "ok": 0, "ex": "Câu hỏi có từ nghi vấn và dấu hỏi chấm." }
     ]
   },
   "dictation": {
@@ -119,8 +114,6 @@ window.SUBJECT_BANK = {
     "desc": "Nghe câu tiếng Việt rồi gõ lại chính xác.",
     "questions": [
       { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Bé Lan đi học", "answer": "bé lan đi học", "ex": "Câu đúng: Bé Lan đi học." },
-      { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Mẹ nấu cơm", "answer": "mẹ nấu cơm", "ex": "Câu đúng: Mẹ nấu cơm." },
-      { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Con mèo nằm trên ghế", "answer": "con mèo nằm trên ghế", "ex": "Câu đúng: Con mèo nằm trên ghế." },
       { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Bầu trời trong xanh", "answer": "bầu trời trong xanh", "ex": "Câu đúng: Bầu trời trong xanh." },
       { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Em chăm chỉ học bài", "answer": "em chăm chỉ học bài", "ex": "Câu đúng: Em chăm chỉ học bài." }
     ]
@@ -131,8 +124,6 @@ window.SUBJECT_BANK = {
     "desc": "Kéo các từ theo đúng trật tự câu.",
     "questions": [
       { "type": "order", "q": "Sắp xếp thành câu đúng", "words": ["Bé", "học", "bài"], "answer": "Bé học bài", "ex": "Bé học bài." },
-      { "type": "order", "q": "Sắp xếp thành câu đúng", "words": ["Con", "mèo", "ăn", "cá"], "answer": "Con mèo ăn cá", "ex": "Con mèo ăn cá." },
-      { "type": "order", "q": "Sắp xếp thành câu đúng", "words": ["Mẹ", "đi", "chợ"], "answer": "Mẹ đi chợ", "ex": "Mẹ đi chợ." },
       { "type": "order", "q": "Sắp xếp thành câu đúng", "words": ["Hoa", "hồng", "rất", "đẹp"], "answer": "Hoa hồng rất đẹp", "ex": "Hoa hồng rất đẹp." },
       { "type": "order", "q": "Sắp xếp thành câu đúng", "words": ["Em", "yêu", "trường", "em"], "answer": "Em yêu trường em", "ex": "Em yêu trường em." }
     ]
@@ -140,10 +131,26 @@ window.SUBJECT_BANK = {
   "matching": {
     "name": "Kéo nối từ và hình",
     "icon": "🔗",
-    "desc": "Kéo từ vào biểu tượng phù hợp.",
+    "desc": "Kéo từ vào biểu tượng hoặc từ trái nghĩa phù hợp.",
     "questions": [
       { "type": "match", "q": "Kéo từ vào hình đúng", "pairs": [["con mèo", "🐱"], ["con chó", "🐶"], ["quả táo", "🍎"], ["bông hoa", "🌸"]], "ex": "Các từ đã được nối đúng." },
-      { "type": "match", "q": "Kéo từ vào hình đúng", "pairs": [["mặt trời", "☀️"], ["quyển sách", "📘"], ["cái bút", "✏️"], ["con cá", "🐟"]], "ex": "Các từ đã được nối đúng." }
+      { "type": "match", "q": "Nối cặp từ trái nghĩa", "pairs": [["cao", "thấp"], ["nóng", "lạnh"], ["sáng", "tối"], ["vui", "buồn"]], "ex": "Các cặp từ trái nghĩa đã được nối đúng." }
+    ]
+  },
+  "advanced": {
+    "name": "Nâng cao – Học sinh giỏi",
+    "icon": "🏆",
+    "color": "#d63031",
+    "desc": "Đố chữ, từ đa nghĩa, thành ngữ & bẫy chính tả thi HSG.",
+    "questions": [
+      { "q": "Câu đố chữ: 'Để nguyên thì ở trên đầu / Bỏ huyền thành chỗ con trâu nằm đầm.' Đó là chữ gì?", "a": ["mũ / mu", "mào / mao", "sừng / sưng", "đầu / đâu"], "ok": 1, "ex": "Chữ 'mào' (mào gà ở trên đầu), bỏ dấu huyền thành 'mao' (hoặc đố mẹo: 'bùn / bun' -> 'mào/mao' hoặc 'đầu/đâu'). Đáp án chuẩn đố chữ: mào / mao." },
+      { "q": "Câu đố chữ: 'Để nguyên lấp lánh trên trời / Bớt đầu thành chỗ cá bơi hằng ngày.' Là chữ gì?", "a": ["sao - ao", "trăng - răng", "mây - ây", "nắng - ắng"], "ok": 0, "ex": "Chữ 'sao' (ngôi sao trên trời), bỏ chữ đầu 's' thành 'ao' (nơi cá bơi)." },
+      { "q": "Trong câu: 'Mẹ em rất đảm đang.' Từ 'đảm đang' có nghĩa là gì?", "a": ["Chăm chỉ, khéo léo lo toan việc nhà", "Rất cao lớn và khỏe mạnh", "Hay đi chơi xa", "Thích hát múa"], "ok": 0, "ex": "Đảm đang chỉ người phụ nữ giỏi giang, biết lo toan, gánh vác công việc gia đình." },
+      { "q": "Điền từ còn thiếu vào câu tục ngữ: 'Có công mài sắt, có ngày nên ......'", "a": ["kim", "dao", "kéo", "cây"], "ok": 0, "ex": "Câu tục ngữ hoàn chỉnh: 'Có công mài sắt, có ngày nên kim' khuyên chúng ta kiên trì." },
+      { "q": "Dòng nào dưới đây có TẤT CẢ các từ đều viết đúng chính tả?", "a": ["kì nghỉ, ghồ ghề, ngõ ngách", "kỳ nghỉ, gồ ghề, ngõ ngách", "cỳ nghỉ, gồ ghề, nghõ ngách", "kỳ nghỉ, gồ gề, ngõ ngách"], "ok": 1, "ex": "'gồ ghề' mới đúng vì trước 'ô' chỉ viết 'g', trước 'ê' mới viết 'gh'." },
+      { "q": "Câu đố: 'Con gì ăn no / Bụng to mắt híp / Mồm kêu ụt ịt / Nằm thở phì phò?'", "a": ["Con trâu", "Con lợn", "Con gấu", "Con mèo"], "ok": 1, "ex": "Con vật kêu 'ụt ịt' và bụng to là con lợn (con heo)." },
+      { "q": "Từ 'chạy' trong câu nào dưới đây KHÔNG chỉ hoạt động của con người hay con vật?", "a": ["Bé chạy tung tăng trên sân.", "Chú chó chạy theo bóng.", "Đồng hồ chạy rất đúng giờ.", "Ngựa chạy phi nước đại."], "ok": 2, "ex": "'Đồng hồ chạy' là nghĩa chuyển chỉ hoạt động của máy móc, không phải bước chạy bằng chân." },
+      { "q": "Giải câu đố: 'Quả gì không ở trên cây / Mà lại bay bổng trên mây bầu trời?'", "a": ["Quả bóng bay", "Quả bưởi", "Quả na", "Quả khế"], "ok": 0, "ex": "Quả bóng bay không mọc trên cây mà bay được trên trời." }
     ]
   }
 };

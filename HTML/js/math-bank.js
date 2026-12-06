@@ -3,7 +3,7 @@ window.MATH_TOPICS = {
     "name": "Số và đếm",
     "icon": "🔢",
     "color": "#6c5ce7",
-    "desc": "Đếm, đọc, viết và cấu tạo số đến 100.",
+    "desc": "Đếm, đọc, viết, số liền trước/sau và dãy số quy luật.",
     "questions": [
       { "q": "Số nào đứng sau số 0?", "a": ["0", "1", "2", "3"], "ok": 1, "ex": "Đáp án là 1." },
       { "q": "Số nào đứng sau số 1?", "a": ["2", "1", "3", "4"], "ok": 0, "ex": "Đáp án là 2." },
@@ -26,6 +26,14 @@ window.MATH_TOPICS = {
       { "q": "Số nào đứng sau số 18?", "a": ["20", "17", "18", "19"], "ok": 3, "ex": "Đáp án là 19." },
       { "q": "Số nào đứng sau số 19?", "a": ["18", "20", "19", "10"], "ok": 1, "ex": "Đáp án là 20." },
       { "q": "Số nào đứng trước số 20?", "a": ["20", "19", "17", "18"], "ok": 1, "ex": "Đáp án là 19." },
+      { "q": "Có bao nhiêu số có một chữ số?", "a": ["7", "8", "9", "10"], "ok": 3, "ex": "Từ 0 đến 9 có tất cả 10 số có một chữ số." },
+      { "q": "Số bé nhất có một chữ số là?", "a": ["0", "1", "9", "10"], "ok": 0, "ex": "Số 0 là số bé nhất có một chữ số." },
+      { "q": "Số lớn nhất có một chữ số là?", "a": ["8", "9", "10", "11"], "ok": 1, "ex": "Số 9 là số lớn nhất có một chữ số." },
+      { "q": "Từ 3 đến 9 có tất cả bao nhiêu số?", "a": ["6", "7", "8", "9"], "ok": 1, "ex": "Các số đó là: 3, 4, 5, 6, 7, 8, 9 (có 7 số)." },
+      { "q": "Cho dãy số: 0; 2; 4; 6; .....; 10. Số còn thiếu là:", "a": ["5", "7", "6", "8"], "ok": 3, "ex": "Mỗi số hơn số trước 2 đơn vị: 6 + 2 = 8." },
+      { "q": "Số còn thiếu trong dãy số 1; 3; 5; 7; .....; .....; 13 lần lượt là:", "a": ["8; 9", "9; 11", "10; 11", "9; 12"], "ok": 1, "ex": "Dãy số lẻ tăng dần 2 đơn vị: 7 + 2 = 9, 9 + 2 = 11." },
+      { "q": "Cho dãy số: 9; 6; 3; ..... Số tiếp theo trong dãy số trên là:", "a": ["2", "1", "0", "4"], "ok": 2, "ex": "Mỗi số giảm đi 3 đơn vị: 3 - 3 = 0." },
+      { "q": "Quan sát quy luật tách số: (2 → 1 và 1), (4 → 2 và 2), (6 → 3 và 3). Vậy (10 → ... và ...)?", "a": ["4 và 6", "5 và 5", "10 và 0", "3 và 7"], "ok": 1, "ex": "Mỗi số được tách thành hai số bằng nhau: 10 = 5 + 5." },
       { "q": "Số nào đứng trước số 1?", "a": ["0", "2", "1", "10"], "ok": 0, "ex": "Trước 1 là 0." },
       { "q": "Số nào đứng trước số 3?", "a": ["2", "3", "1", "4"], "ok": 0, "ex": "Trước 3 là 2." },
       { "q": "Số nào đứng trước số 5?", "a": ["6", "3", "4", "5"], "ok": 2, "ex": "Trước 5 là 4." },
@@ -36,13 +44,14 @@ window.MATH_TOPICS = {
       { "q": "Số nào đứng trước số 15?", "a": ["13", "14", "16", "15"], "ok": 1, "ex": "Trước 15 là 14." },
       { "q": "Số nào đứng trước số 17?", "a": ["17", "16", "18", "15"], "ok": 1, "ex": "Trước 17 là 16." },
       { "q": "Số nào đứng trước số 19?", "a": ["17", "19", "20", "18"], "ok": 3, "ex": "Trước 19 là 18." }
+    
     ]
   },
   "compare": {
     "name": "So sánh & thứ tự",
     "icon": "⚖️",
     "color": "#ff6ba6",
-    "desc": "So sánh, sắp xếp số trong phạm vi 100.",
+    "desc": "So sánh số, biểu thức và sắp xếp thứ tự trong phạm vi 100.",
     "questions": [
       { "q": "Điền dấu: 2 ... 5", "a": ["<", ">", "=", "+"], "ok": 0, "ex": "2 < 5." },
       { "q": "Điền dấu: 7 ... 4", "a": ["<", ">", "=", "+"], "ok": 1, "ex": "7 > 4." },
@@ -54,21 +63,21 @@ window.MATH_TOPICS = {
       { "q": "Điền dấu: 80 ... 79", "a": ["<", ">", "=", "+"], "ok": 1, "ex": "80 > 79." },
       { "q": "Điền dấu: 25 ... 52", "a": ["<", ">", "=", "+"], "ok": 0, "ex": "25 < 52." },
       { "q": "Điền dấu: 99 ... 100", "a": ["<", ">", "=", "+"], "ok": 0, "ex": "99 < 100." },
-      { "q": "Điền dấu: 30 ... 30", "a": ["<", ">", "=", "+"], "ok": 2, "ex": "30 = 30." },
-      { "q": "Điền dấu: 68 ... 86", "a": ["<", ">", "=", "+"], "ok": 0, "ex": "68 < 86." },
-      { "q": "Sắp xếp từ bé đến lớn: 6, 2, 9", "a": ["2, 6, 9", "9, 6, 2", "6, 2, 9", "2, 9, 6"], "ok": 0, "ex": "Thứ tự đúng là 2, 6, 9." },
-      { "q": "Sắp xếp từ bé đến lớn: 15, 11, 18", "a": ["11, 15, 18", "18, 15, 11", "15, 11, 18", "11, 18, 15"], "ok": 0, "ex": "Thứ tự đúng là 11, 15, 18." },
-      { "q": "Sắp xếp từ bé đến lớn: 30, 25, 27", "a": ["25, 27, 30", "30, 27, 25", "30, 25, 27", "25, 27, 30"], "ok": 0, "ex": "Thứ tự đúng là 25, 27, 30." },
-      { "q": "Sắp xếp từ bé đến lớn: 72, 70, 79", "a": ["70, 72, 79", "79, 72, 70", "72, 70, 79", "70, 79, 72"], "ok": 0, "ex": "Thứ tự đúng là 70, 72, 79." },
-      { "q": "Sắp xếp từ bé đến lớn: 44, 41, 43", "a": ["41, 43, 44", "44, 43, 41", "44, 41, 43", "41, 43, 44"], "ok": 0, "ex": "Thứ tự đúng là 41, 43, 44." },
-      { "q": "Sắp xếp từ bé đến lớn: 90, 100, 95", "a": ["90, 95, 100", "100, 95, 90", "90, 100, 95", "100, 95, 90"], "ok": 0, "ex": "Thứ tự đúng là 90, 95, 100." }
+      { "q": "Điền dấu thích hợp: 5 + 2 ...... 1 + 6", "a": ["<", ">", "=", "+"], "ok": 2, "ex": "5 + 2 = 7 và 1 + 6 = 7 nên điền dấu =." },
+      { "q": "Điền dấu thích hợp: 3 + 5 + 2 ........ 9 - 5 + 3", "a": ["<", ">", "=", "Không điền được"], "ok": 1, "ex": "3 + 5 + 2 = 10; 9 - 5 + 3 = 7. Vì 10 > 7 nên điền dấu >." },
+      { "q": "Điền dấu thích hợp: 7 - 3 ...... 5 - 1", "a": ["<", ">", "=", "+"], "ok": 2, "ex": "7 - 3 = 4 và 5 - 1 = 4 nên điền dấu =." },
+      { "q": "Điền dấu thích hợp: 8 - 2 ...... 2 + 5", "a": ["<", ">", "=", "+"], "ok": 0, "ex": "8 - 2 = 6; 2 + 5 = 7. Vì 6 < 7 nên điền dấu <." },
+      { "q": "Cho các số: 4; 2; 9; 0; 8. Thứ tự từ lớn đến bé là:", "a": ["9; 8; 4; 2; 0", "0; 2; 4; 8; 9", "9; 8; 2; 4; 0", "8; 9; 4; 2; 0"], "ok": 0, "ex": "Sắp xếp giảm dần: 9; 8; 4; 2; 0." },
+      { "q": "Trong các số 4; 2; 9; 0; 8, những số vừa lớn hơn 3 vừa bé hơn 9 là:", "a": ["4; 8", "2; 4; 8", "4; 8; 9", "0; 2"], "ok": 0, "ex": "Các số lớn hơn 3 và bé hơn 9 trong nhóm là 4 và 8." },
+      { "q": "Số nào thích hợp điền vào ô trống: 7 - 3 < [ ? ] < 4 + 5", "a": ["4", "3", "6", "9"], "ok": 2, "ex": "7 - 3 = 4 và 4 + 5 = 9. Số nằm giữa 4 và 9 là 6." },
+      { "q": "Số lớn nhất có thể điền vào chỗ chấm: 9 - ...... > 6 là:", "a": ["1", "2", "3", "0"], "ok": 1, "ex": "9 - 2 = 7 > 6 (còn 9 - 3 = 6 không lớn hơn 6). Vậy số lớn nhất là 2." }
     ]
   },
   "add10": {
     "name": "Cộng trong phạm vi 10",
     "icon": "➕",
     "color": "#43bdf0",
-    "desc": "Tính nhẩm, tìm số còn thiếu và vận dụng.",
+    "desc": "Tính nhẩm, tìm số còn thiếu và điền dấu phép tính.",
     "questions": [
       { "q": "0 + 0 = ?", "a": ["10", "2", "1", "0"], "ok": 3, "ex": "0 + 0 = 0." },
       { "q": "0 + 4 = ?", "a": ["5", "6", "3", "4"], "ok": 3, "ex": "0 + 4 = 4." },
@@ -82,15 +91,20 @@ window.MATH_TOPICS = {
       { "q": "4 + 2 = ?", "a": ["7", "5", "6", "8"], "ok": 2, "ex": "4 + 2 = 6." },
       { "q": "5 + 0 = ?", "a": ["4", "5", "7", "6"], "ok": 1, "ex": "5 + 0 = 5." },
       { "q": "5 + 4 = ?", "a": ["8", "11", "10", "9"], "ok": 3, "ex": "5 + 4 = 9." },
-      { "q": "6 + 3 = ?", "a": ["10", "8", "11", "9"], "ok": 3, "ex": "6 + 3 = 9." },
-      { "q": "8 + 0 = ?", "a": ["10", "8", "7", "9"], "ok": 1, "ex": "8 + 0 = 8." }
+      { "q": "Cho: 4 + ...... + 1 = 7. Số cần điền vào chỗ trống là:", "a": ["1", "2", "3", "9"], "ok": 1, "ex": "4 + 1 = 5; 5 + 2 = 7 nên số cần điền là 2." },
+      { "q": "Cho: 6 + ...... = 2 + 7. Số cần điền vào chỗ chấm là:", "a": ["6", "3", "2", "4"], "ok": 1, "ex": "2 + 7 = 9; 6 + 3 = 9 nên cần điền 3." },
+      { "q": "Số cần điền vào chỗ trống: 2 + ...... = 10 - 5", "a": ["2", "3", "4", "5"], "ok": 1, "ex": "10 - 5 = 5; 2 + 3 = 5." },
+      { "q": "Số cần điền vào chỗ trống: 4 + 2 = ...... + 6", "a": ["0", "1", "2", "6"], "ok": 0, "ex": "4 + 2 = 6; 0 + 6 = 6." },
+      { "q": "Điền dấu '+' hoặc '-' vào ô trống: 0 [ ? ] 5 = 2 + 3", "a": ["+", "-", "=", "<"], "ok": 0, "ex": "2 + 3 = 5, mà 0 + 5 = 5 nên điền dấu +." },
+      { "q": "Tháp số 3 tầng: Tầng đáy có các số [3], [0], [2], [1]. Cộng 2 ô liền kề để lên tầng trên. Số ở đỉnh tháp là:", "a": ["8", "9", "10", "7"], "ok": 2, "ex": "Tầng 2: 3+0=3; 0+2=2; 2+1=3. Tầng 3: 3+2=5; 2+3=5. Đỉnh tháp: 5+5=10." },
+      { "q": "Cho hình vuông = 1, hình tròn = 2, tam giác = 3, ngôi sao = 4. Tính: Hình vuông + Tam giác + Ngôi sao = ?", "a": ["7", "8", "9", "10"], "ok": 1, "ex": "1 + 3 + 4 = 8." }
     ]
   },
   "sub10": {
     "name": "Trừ trong phạm vi 10",
     "icon": "➖",
     "color": "#32c786",
-    "desc": "Tính nhẩm, tìm số còn thiếu và vận dụng.",
+    "desc": "Tính nhẩm, dãy tính mũi tên, tìm số và dấu phép tính.",
     "questions": [
       { "q": "1 - 0 = ?", "a": ["3", "0", "2", "1"], "ok": 3, "ex": "1 - 0 = 1." },
       { "q": "2 - 2 = ?", "a": ["10", "0", "2", "1"], "ok": 1, "ex": "2 - 2 = 0." },
@@ -105,17 +119,21 @@ window.MATH_TOPICS = {
       { "q": "8 - 5 = ?", "a": ["3", "5", "2", "4"], "ok": 0, "ex": "8 - 5 = 3." },
       { "q": "9 - 0 = ?", "a": ["10", "9", "11", "8"], "ok": 1, "ex": "9 - 0 = 9." },
       { "q": "9 - 4 = ?", "a": ["6", "4", "5", "7"], "ok": 2, "ex": "9 - 4 = 5." },
-      { "q": "9 - 8 = ?", "a": ["1", "2", "3", "0"], "ok": 0, "ex": "9 - 8 = 1." },
-      { "q": "10 - 2 = ?", "a": ["7", "8", "9", "10"], "ok": 1, "ex": "10 - 2 = 8." },
-      { "q": "10 - 6 = ?", "a": ["5", "6", "4", "3"], "ok": 2, "ex": "10 - 6 = 4." },
-      { "q": "10 - 10 = ?", "a": ["2", "0", "1", "10"], "ok": 1, "ex": "10 - 10 = 0." }
+      { "q": "Phép tính nào có kết quả sai?", "a": ["10 - 5 = 5", "7 - 2 = 5", "10 - 2 = 7", "10 - 1 = 9"], "ok": 2, "ex": "10 - 2 = 8 (không phải 7)." },
+      { "q": "Phép trừ nào có kết quả là số lớn nhất có một chữ số?", "a": ["9 - 1 = 8", "10 - 9 = 1", "9 - 9 = 0", "10 - 1 = 9"], "ok": 3, "ex": "Số lớn nhất có một chữ số là 9; 10 - 1 = 9." },
+      { "q": "Cho: 10 - ........ - 4 = 3. Số cần điền vào chỗ trống là:", "a": ["7", "6", "4", "3"], "ok": 3, "ex": "10 - 3 = 7, 7 - 4 = 3. Vậy số cần điền là 3." },
+      { "q": "Cho: 9 - ........ + 5 = 6. Số cần điền vào chỗ trống là:", "a": ["7", "8", "4", "3"], "ok": 1, "ex": "1 + 5 = 6, mà 9 - 8 = 1 nên số cần điền là 8." },
+      { "q": "Dãy tính mũi tên: [ 8 ] --(-5)--> [ ★ ] --(+3)--> [ ● ] --(-6)--> [ ■ ]. Các số cần điền lần lượt là:", "a": ["3 ; 6 ; 0", "6 ; 0 ; 3", "0 ; 3 ; 6", "3 ; 0 ; 6"], "ok": 0, "ex": "8 - 5 = 3 (★); 3 + 3 = 6 (●); 6 - 6 = 0 (■)." },
+      { "q": "Điền dấu '+' hoặc '-' vào ô trống: 2 + 4 [ ? ] 3 = 3", "a": ["+", "-", "=", ">"], "ok": 1, "ex": "2 + 4 = 6; 6 - 3 = 3 nên điền dấu -." },
+      { "q": "Điền dấu '+' hoặc '-' vào ô trống: 1 + 6 [ ? ] 1 = 6", "a": ["+", "-", "=", "<"], "ok": 1, "ex": "1 + 6 = 7; 7 - 1 = 6 nên điền dấu -." },
+      { "q": "Từ các số 5; 4; 9, phép tính trừ nào đúng?", "a": ["9 - 5 = 4", "5 - 4 = 9", "4 - 9 = 5", "9 - 4 = 4"], "ok": 0, "ex": "Từ 5, 4, 9 ta có phép trừ: 9 - 5 = 4 và 9 - 4 = 5." }
     ]
   },
   "within20": {
     "name": "Cộng trừ trong phạm vi 20",
     "icon": "🚀",
     "color": "#ff9f43",
-    "desc": "Tính nhẩm, tìm số còn thiếu và vận dụng.",
+    "desc": "Tính nhẩm qua 10, tìm số còn thiếu và vận dụng.",
     "questions": [
       { "q": "1 + 1 = ?", "a": ["3", "2", "4", "1"], "ok": 1, "ex": "1 + 1 = 2." },
       { "q": "1 + 14 = ?", "a": ["16", "17", "15", "14"], "ok": 2, "ex": "1 + 14 = 15." },
@@ -139,11 +157,9 @@ window.MATH_TOPICS = {
       { "q": "14 - 4 = ?", "a": ["10", "12", "9", "11"], "ok": 0, "ex": "14 - 4 = 10." },
       { "q": "15 - 6 = ?", "a": ["8", "10", "11", "9"], "ok": 3, "ex": "15 - 6 = 9." },
       { "q": "16 - 7 = ?", "a": ["10", "9", "8", "11"], "ok": 1, "ex": "16 - 7 = 9." },
-      { "q": "17 - 7 = ?", "a": ["9", "10", "11", "12"], "ok": 1, "ex": "17 - 7 = 10." },
-      { "q": "18 - 6 = ?", "a": ["11", "14", "13", "12"], "ok": 3, "ex": "18 - 6 = 12." },
-      { "q": "19 - 4 = ?", "a": ["14", "15", "16", "17"], "ok": 1, "ex": "19 - 4 = 15." },
-      { "q": "20 - 1 = ?", "a": ["17", "20", "19", "18"], "ok": 2, "ex": "20 - 1 = 19." },
-      { "q": "20 - 16 = ?", "a": ["6", "5", "3", "4"], "ok": 3, "ex": "20 - 16 = 4." }
+      { "q": "20 - 16 = ?", "a": ["6", "5", "3", "4"], "ok": 3, "ex": "20 - 16 = 4." },
+      { "q": "Số thích hợp điền vào chỗ chấm: 14 + ...... - 3 = 16", "a": ["4", "5", "6", "7"], "ok": 1, "ex": "14 + 5 = 19; 19 - 3 = 16." },
+      { "q": "Tính nhẩm: 8 + 6 - 4 = ?", "a": ["8", "9", "10", "11"], "ok": 2, "ex": "8 + 6 = 14; 14 - 4 = 10." }
     ]
   },
   "within100": {
@@ -172,24 +188,24 @@ window.MATH_TOPICS = {
       { "q": "90 - 30 = ?", "a": ["60", "59", "62", "61"], "ok": 0, "ex": "Kết quả là 60." },
       { "q": "44 + 22 = ?", "a": ["65", "66", "68", "67"], "ok": 1, "ex": "Kết quả là 66." },
       { "q": "83 - 12 = ?", "a": ["73", "72", "71", "70"], "ok": 2, "ex": "Kết quả là 71." },
-      { "q": "25 + 14 = ?", "a": ["40", "38", "39", "41"], "ok": 2, "ex": "Kết quả là 39." },
-      { "q": "61 + 28 = ?", "a": ["90", "91", "88", "89"], "ok": 3, "ex": "Kết quả là 89." }
+      { "q": "Tìm x biết: 45 + x = 68", "a": ["22", "23", "24", "33"], "ok": 1, "ex": "68 - 45 = 23." }
     ]
   },
   "geometry": {
     "name": "Hình học & vị trí",
     "icon": "🔷",
     "color": "#e056fd",
-    "desc": "Hình phẳng, khối, đoạn thẳng và vị trí.",
+    "desc": "Hình phẳng, khối lập phương, xúc xắc, cắt hình và vị trí.",
     "questions": [
       { "q": "Hình nào không có cạnh?", "a": ["Hình vuông", "Hình tròn", "Hình tam giác", "Hình chữ nhật"], "ok": 1, "ex": "Hình tròn không có cạnh." },
-      { "q": "Hình tam giác có mấy cạnh?", "a": ["2", "3", "4", "5"], "ok": 1, "ex": "Tam giác có 3 cạnh." },
-      { "q": "Hình vuông có mấy cạnh bằng nhau?", "a": ["2", "3", "4", "0"], "ok": 2, "ex": "Cả 4 cạnh hình vuông bằng nhau." },
-      { "q": "Quả bóng giống khối nào?", "a": ["Khối cầu", "Khối hộp", "Khối lập phương", "Hình vuông"], "ok": 0, "ex": "Quả bóng có dạng khối cầu." },
-      { "q": "Xúc xắc giống khối nào?", "a": ["Khối cầu", "Khối lập phương", "Khối trụ", "Hình tròn"], "ok": 1, "ex": "Xúc xắc có dạng khối lập phương." },
-      { "q": "Lon sữa giống khối nào?", "a": ["Khối trụ", "Khối cầu", "Khối hộp", "Tam giác"], "ok": 0, "ex": "Lon sữa có dạng khối trụ." },
-      { "q": "Hình chữ nhật có mấy cạnh?", "a": ["2", "3", "4", "5"], "ok": 2, "ex": "Hình chữ nhật có 4 cạnh." },
-      { "q": "Đoạn thẳng có mấy đầu mút?", "a": ["0", "1", "2", "3"], "ok": 2, "ex": "Đoạn thẳng có 2 đầu mút." }
+      { "q": "Vật nào sau đây có dạng khối hộp chữ nhật?", "a": ["Khối rubik", "Hộp khăn giấy", "Quả bóng đá", "Viên xúc xắc"], "ok": 1, "ex": "Hộp khăn giấy có dạng khối hộp chữ nhật; rubik và xúc xắc là khối lập phương." },
+      { "q": "Hình M có 2 cột: cột trái 2 khối, cột phải 3 khối lập phương. Hình N có 3 cột: cột trái 3 khối, cột giữa 2 khối, cột phải 4 khối (tổng 9 khối). Số khối lập phương ở hình M và N lần lượt là:", "a": ["6 và 8", "5 và 9", "6 và 9", "5 và 7"], "ok": 1, "ex": "Hình M có 2 + 3 = 5 khối; Hình N có 9 khối." },
+      { "q": "Hình 1 có 4 khối lập phương xếp chữ L, Hình 2 có 4 khối lập phương xếp thành tường 2x2. Có tất cả bao nhiêu khối lập phương trong cả 2 hình?", "a": ["4", "5", "8", "9"], "ok": 2, "ex": "4 + 4 = 8 khối lập phương." },
+      { "q": "Biết tổng số chấm ở hai mặt đối diện của một viên xúc xắc luôn bằng 7. Nếu mặt dưới của viên xúc xắc có 5 chấm thì mặt trên có mấy chấm?", "a": ["1 chấm", "2 chấm", "3 chấm", "4 chấm"], "ok": 1, "ex": "7 - 5 = 2 chấm." },
+      { "q": "Đoàn tàu có các toa xếp theo thứ tự từ đầu tàu: Toa 1, Toa 2, Toa 3, Toa 4, Toa 5. Ở giữa toa số 2 và toa số 4 là toa số mấy?", "a": ["Toa 1", "Toa 3", "Toa 5", "Toa 2"], "ok": 1, "ex": "Toa nằm giữa toa 2 và toa 4 là toa số 3." },
+      { "q": "Các bạn xếp hàng ngang từ trái sang phải: Việt, Hoa, Rô-bốt, Lan, Sơn. Rô-bốt đứng ở giữa hai bạn nào?", "a": ["Việt và Hoa", "Hoa và Lan", "Lan và Sơn", "Việt và Sơn"], "ok": 1, "ex": "Bên trái Rô-bốt là Hoa, bên phải Rô-bốt là Lan." },
+      { "q": "Từ trái sang phải có 5 ngôi nhà đánh số lần lượt: 1, 3, 5, 7, 9. Ngôi nhà thứ tư mang số bao nhiêu?", "a": ["1", "7", "3", "9"], "ok": 1, "ex": "Đếm từ trái sang phải: nhà 1 (số 1), nhà 2 (số 3), nhà 3 (số 5), nhà 4 (số 7)." },
+      { "q": "Mai có một tấm bìa hình vuông chia thành 4 hàng, mỗi hàng 4 ô vuông nhỏ (tổng 16 ô). Mai cắt tấm bìa thành các miếng bìa nhỏ gồm 2 ô vuông ghép liền nhau. Mai cắt được nhiều nhất bao nhiêu miếng bìa nhỏ?", "a": ["6 miếng", "7 miếng", "8 miếng", "9 miếng"], "ok": 2, "ex": "Tấm bìa có 16 ô vuông nhỏ, mỗi miếng cần 2 ô nên cắt được nhiều nhất 8 miếng." }
     ]
   },
   "measure": {
@@ -211,16 +227,19 @@ window.MATH_TOPICS = {
       { "q": "Kim phút chỉ 12, kim giờ chỉ 9. Đồng hồ chỉ?", "a": ["9 giờ", "10 giờ", "8 giờ", "12 giờ"], "ok": 0, "ex": "Đó là 9 giờ đúng." },
       { "q": "Kim phút chỉ 12, kim giờ chỉ 12. Đồng hồ chỉ?", "a": ["12 giờ", "1 giờ", "11 giờ", "12 giờ"], "ok": 0, "ex": "Đó là 12 giờ đúng." },
       { "q": "Sau thứ Hai là?", "a": ["Chủ nhật", "Thứ Ba", "Thứ Tư", "Thứ Sáu"], "ok": 1, "ex": "Sau thứ Hai là thứ Ba." },
-      { "q": "Trước thứ Sáu là?", "a": ["Thứ Tư", "Thứ Năm", "Thứ Bảy", "Chủ nhật"], "ok": 1, "ex": "Trước thứ Sáu là thứ Năm." },
-      { "q": "Đơn vị đo độ dài đã học là?", "a": ["kg", "cm", "lít", "giờ"], "ok": 1, "ex": "Xăng-ti-mét viết tắt là cm." }
+      { "q": "Trước thứ Sáu là?", "a": ["Thứ Tư", "Thứ Năm", "Thứ Bảy", "Chủ nhật"], "ok": 1, "ex": "Trước thứ Sáu là thứ Năm." }
     ]
   },
   "word": {
     "name": "Toán có lời văn",
     "icon": "📚",
     "color": "#ee5253",
-    "desc": "Tình huống một bước cộng hoặc trừ.",
+    "desc": "Bài toán thực tế, tìm phần còn thiếu và suy luận tình huống.",
     "questions": [
+      { "q": "Lúc đầu trên sân có 8 bạn. Sau đó, 2 bạn đi về. Hỏi trên sân còn lại mấy bạn?", "a": ["6 bạn", "8 bạn", "9 bạn", "10 bạn"], "ok": 0, "ex": "Phép tính: 8 - 2 = 6 bạn." },
+      { "q": "Có 4 chú thỏ nhưng chỉ có 2 củ cà rốt. Cần thêm bao nhiêu củ cà rốt nữa để mỗi chú thỏ được một củ?", "a": ["2 củ", "3 củ", "4 củ", "6 củ"], "ok": 0, "ex": "4 - 2 = 2 củ cà rốt." },
+      { "q": "Có 5 người ngồi vào bàn ăn mà trên bàn lúc này có 3 bát ăn cơm và 4 đôi đũa. Hỏi phải thêm mấy bát ăn cơm và mấy đôi đũa nữa để đủ cho 5 người? (Mỗi người cần 1 bát và 1 đôi đũa)", "a": ["1 bát và 2 đôi đũa", "2 bát và 1 đôi đũa", "2 bát và 2 đôi đũa", "3 bát và 4 đôi đũa"], "ok": 1, "ex": "Cần thêm: 5 - 3 = 2 bát ăn cơm và 5 - 4 = 1 đôi đũa." },
+      { "q": "Trong chuồng có 0 con gà bên trái và 5 con gà bên phải. Phép tính thích hợp tìm tất cả số gà là:", "a": ["0 + 5 = 5", "5 - 5 = 0", "5 - 0 = 0", "0 + 0 = 0"], "ok": 0, "ex": "0 + 5 = 5 (hoặc 5 + 0 = 5)." },
       { "q": "Lan có 4 bông hoa, mẹ cho thêm 8 bông. Lan có tất cả?", "a": ["14", "11", "12", "13"], "ok": 2, "ex": "Phép tính: 4 + 8 = 12 bông." },
       { "q": "Nam có 12 viên bi, cho bạn 4 viên. Nam còn?", "a": ["7", "10", "9", "8"], "ok": 3, "ex": "Phép tính: 12 - 4 = 8 viên." },
       { "q": "Giỏ có 4 quả cam và thêm 15 quả táo. Có tất cả?", "a": ["18", "19", "17", "20"], "ok": 1, "ex": "Phép tính: 4 + 15 = 19 quả." },
@@ -250,13 +269,31 @@ window.MATH_TOPICS = {
   "matching": {
     "name": "Kéo nối Toán",
     "icon": "🔗",
-    "desc": "Nối phép tính, số và hình tương ứng.",
+    "desc": "Nối hai phép tính có kết quả bằng nhau, số và hình.",
     "color": "#5f6de8",
     "questions": [
-      { "type": "match", "q": "Nối phép tính với kết quả đúng", "pairs": [["2 + 3", "5"], ["7 - 3", "4"], ["4 + 4", "8"], ["9 - 3", "6"]], "ex": "Mỗi phép tính đã được nối với kết quả đúng." },
-      { "type": "match", "q": "Nối số với cách đọc đúng", "pairs": [["12", "mười hai"], ["20", "hai mươi"], ["35", "ba mươi lăm"], ["48", "bốn mươi tám"]], "ex": "Các số đã được nối với cách đọc đúng." },
-      { "type": "match", "q": "Nối hình với số cạnh", "pairs": [["Hình tam giác", "3 cạnh"], ["Hình vuông", "4 cạnh bằng nhau"], ["Hình chữ nhật", "4 cạnh"], ["Hình tròn", "0 cạnh"]], "ex": "Các hình đã được nối với đặc điểm đúng." },
-      { "type": "match", "q": "Nối độ dài với phép tính đúng", "pairs": [["5 cm + 3 cm", "8 cm"], ["10 cm - 4 cm", "6 cm"], ["7 cm + 2 cm", "9 cm"], ["12 cm - 2 cm", "10 cm"]], "ex": "Các phép đo đã được nối đúng." }
+      { "type": "match", "q": "Nối hai phép tính có kết quả bằng nhau (Tuần 14)", "pairs": [["4 + 6", "3 + 7"], ["4 + 3", "9 - 1 - 1"], ["7 - 4 + 2", "6 + 0 - 1"], ["10 - 4", "6 + 0"]], "ex": "4+6=10=3+7; 4+3=7=9-1-1; 7-4+2=5=6+0-1; 10-4=6=6+0." },
+      { "type": "match", "q": "Nối phép tính với kết quả đúng", "pairs": [["2 + 4 - 3", "3"], ["6 - 3 + 0", "3"], ["1 + 6 - 1", "6"], ["9 - 8 + 4", "5"]], "ex": "Mỗi phép tính đã được nối với kết quả đúng." },
+      { "type": "match", "q": "Nối vật thể với khối hình tương ứng", "pairs": [["Khối Rubik", "Khối lập phương"], ["Hộp khăn giấy", "Khối hộp chữ nhật"], ["Quả bóng đá", "Khối cầu"], ["Lon sữa bò", "Khối trụ"]], "ex": "Các đồ vật đã được nối với khối hình đúng." },
+      { "type": "match", "q": "Nối số với cách đọc đúng", "pairs": [["12", "mười hai"], ["20", "hai mươi"], ["35", "ba mươi lăm"], ["48", "bốn mươi tám"]], "ex": "Các số đã được nối với cách đọc đúng." }
+    ]
+  },
+  "advanced": {
+    "name": "Nâng cao – Học sinh giỏi",
+    "icon": "🏆",
+    "color": "#d63031",
+    "desc": "Toán tư duy ngược, đánh đố logic dành cho thi Học sinh giỏi.",
+    "questions": [
+      { "q": "Trên cành cây có 5 con chim đang đậu. Bác thợ săn bắn 'Đoàng!' một phát, 1 con chim rơi xuống. Hỏi trên cành cây còn lại mấy con chim?", "a": ["4 con chim", "0 con chim", "1 con chim", "5 con chim"], "ok": 1, "ex": "Đánh đố: Nghe tiếng súng nổ, 4 con chim còn lại đều giật mình bay mất hết, nên trên cành còn 0 con chim!" },
+      { "q": "An đứng xếp hàng. Đếm từ đầu hàng An đứng thứ 4, đếm từ cuối hàng lên An cũng đứng thứ 4. Hỏi hàng đó có tất cả bao nhiêu bạn?", "a": ["8 bạn", "7 bạn", "6 bạn", "9 bạn"], "ok": 1, "ex": "Nếu lấy 4 + 4 = 8 thì bạn An bị đếm 2 lần. Số bạn thực tế là: 4 + 4 - 1 = 7 bạn." },
+      { "q": "Hai viên xúc xắc đặt cạnh nhau. Biết mặt dưới của viên thứ nhất có 3 chấm, mặt dưới của viên thứ hai có 4 chấm (tổng hai mặt đối diện xúc xắc luôn bằng 7). Hỏi mặt trên của cả hai viên xúc xắc có tất cả mấy chấm?", "a": ["6 chấm", "7 chấm", "8 chấm", "9 chấm"], "ok": 1, "ex": "Mặt trên viên 1 có 7 - 3 = 4 chấm; mặt trên viên 2 có 7 - 4 = 3 chấm. Tổng cộng: 4 + 3 = 7 chấm." },
+      { "q": "Cho A + A = 8 và A + B = 9. Hỏi B - A bằng bao nhiêu?", "a": ["1", "2", "4", "5"], "ok": 0, "ex": "Vì A + A = 8 nên A = 4. Thay vào A + B = 9 ta được B = 5. Vậy B - A = 5 - 4 = 1." },
+      { "q": "Có 3 bạn Lan, Mai, Cúc thi chạy. Lan không về nhất, Mai về sau Cúc. Hỏi ai là người về nhất?", "a": ["Lan", "Mai", "Cúc", "Không xác định"], "ok": 2, "ex": "Lan không về nhất; Mai về sau Cúc nên Mai cũng không về nhất. Vậy Cúc là người về nhất." },
+      { "q": "Từ 3 chữ số 2, 0, 7, em có thể viết được bao nhiêu số có hai chữ số khác nhau?", "a": ["6 số", "4 số", "3 số", "5 số"], "ok": 1, "ex": "Chữ số 0 không thể đứng đầu. Các số viết được là: 20, 27, 70, 72 (tất cả 4 số)." },
+      { "q": "Năm nay anh 10 tuổi, em 6 tuổi. Hỏi 3 năm nữa anh hơn em bao nhiêu tuổi?", "a": ["7 tuổi", "4 tuổi", "3 tuổi", "1 tuổi"], "ok": 1, "ex": "Mỗi năm mỗi người đều tăng thêm 1 tuổi nên hiệu số tuổi không bao giờ thay đổi: 10 - 6 = 4 tuổi." },
+      { "q": "Trong một căn phòng tối có 1 cây nến, 1 đèn dầu và 1 bếp củi. Bạn bước vào phòng với chỉ 1 que diêm trên tay. Bạn sẽ thắp cái gì đầu tiên?", "a": ["Cây nến", "Đèn dầu", "Bếp củi", "Que diêm"], "ok": 3, "ex": "Đánh đố: Phải quẹt que diêm cháy trước tiên thì mới thắp được những thứ khác!" },
+      { "q": "Một hình vuông lớn được ghép bởi 4 hình vuông nhỏ bằng nhau (2 hàng, 2 cột). Đếm xem trong hình vẽ đó có tất cả bao nhiêu hình vuông?", "a": ["4 hình vuông", "5 hình vuông", "6 hình vuông", "2 hình vuông"], "ok": 1, "ex": "Có 4 hình vuông nhỏ bên trong và 1 hình vuông lớn bao ngoài. Tổng cộng có 5 hình vuông." },
+      { "q": "Minh có 10 viên bi, Bình có 6 viên bi. Minh phải cho Bình mấy viên bi để hai bạn có số bi bằng nhau?", "a": ["4 viên bi", "2 viên bi", "3 viên bi", "1 viên bi"], "ok": 1, "ex": "Minh hơn Bình 10 - 6 = 4 viên bi. Chia đôi phần hơn (4 = 2 + 2), Minh cho Bình 2 viên thì cả hai đều có 8 viên." }
     ]
   }
 };
