@@ -1,1 +1,210 @@
-const labels = { math: 'Toán', vi: 'Tiếng Việt', en: 'Tiếng Anh', iq: 'IQ' }, files = { math: 'math.html', vi: 'vietnamese.html', en: 'english.html', iq: 'iq.html' }; function formatTime(s = 0) { const m = Math.floor(s / 60), r = s % 60; return m ? `${m} phút ${r} giây` : `${r} giây` } function subjectStats(h, k) { const a = h.filter(x => x.subject === k), total = a.reduce((n, x) => n + x.total, 0), correct = a.reduce((n, x) => n + x.correct, 0); return { attempts: a.length, total, correct, rate: total ? Math.round(correct / total * 100) : 0, time: a.reduce((n, x) => n + x.duration, 0) } } function esc(v = '') { return String(v).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x])) } function openAttemptDetails(id) { const d = learningData(), x = d.history.find(a => a.id === id); if (!x) return; const back = document.createElement('div'), modal = document.createElement('section'), qs = x.questions || []; back.className = 'modal-backdrop'; modal.className = 'attempt-modal'; modal.innerHTML = `<div class="attempt-modal-head"><div><small>${new Date(x.date).toLocaleString('vi-VN')}</small><h2>${labels[x.subject]} · ${esc(x.topic)}</h2><p>${x.correct}/${x.total} đúng · ${x.score}% · ${formatTime(x.duration)}</p></div><button class="modal-close">×</button></div><div>${qs.length ? qs.map((q, i) => `<details class="review-item ${q.correct ? 'review-ok' : 'review-bad'}"><summary><span>Câu ${i + 1}</span><b>${q.correct ? '✓ Đúng' : '✕ Sai'}</b><em>${esc(q.question)}</em></summary><p><strong>Bé trả lời:</strong> ${esc(q.chosen || 'Chưa trả lời')}</p><p><strong>Đáp án đúng:</strong> ${esc(q.correctAnswer)}</p><p class="review-explain">💡 ${esc(q.explanation)}</p></details>`).join('') : '<div class="legacy-attempt">Lần thi cũ chưa lưu chi tiết từng câu. Các lần thi từ V9 trở đi có đầy đủ.</div>'}</div><div class="attempt-modal-actions"><a class="btn" href="${files[x.subject]}">Ôn topic này</a><button class="btn yellow" id="closeAttempt">Đóng</button></div>`; document.body.append(back, modal); const close = () => { back.remove(); modal.remove() }; back.onclick = close; modal.querySelector('.modal-close').onclick = close; modal.querySelector('#closeAttempt').onclick = close } function renderAchievements() { const el = document.querySelector('#achievementApp'); if (!el) return; const d = learningData(), s = state(), xp = s.stars, level = Math.floor(xp / 150) + 1, pct = Math.min(100, Math.round((xp - (level - 1) * 150) / 150 * 100)), h = d.history; const allQ = h.reduce((n, x) => n + x.total, 0), allC = h.reduce((n, x) => n + x.correct, 0), rate = allQ ? Math.round(allC / allQ * 100) : 0, time = h.reduce((n, x) => n + x.duration, 0), best = h.length ? Math.max(...h.map(x => x.score)) : 0; el.innerHTML = `<div class="achievement-top"><article class="dash-card profile-card"><div class="big-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}">` : '👧'}</div><div><small>HỌC VIÊN</small><h2>${d.profile.name}</h2><p>Level ${level}</p></div></article><article class="dash-card"><h2>${xp} ⭐</h2><div class="level-progress"><i style="width:${pct}%"></i></div></article></div><div class="summary-grid"><article>⭐<b>${xp}</b><span>Tổng sao</span></article><article>📝<b>${h.length}</b><span>Lần ôn</span></article><article>✅<b>${h.reduce((n, x) => n + x.correct, 0)}</b><span>Câu đúng</span></article><article>❌<b>${Object.values(d.wrong).flat().length}</b><span>Câu cần ôn</span></article></div><div class="achievement-rich-grid"><article class="dash-card"><h2>📈 Tổng quan năng lực</h2><div class="achievement-metrics"><div><b>${rate}%</b><span>Độ chính xác</span></div><div><b>${best}%</b><span>Điểm cao nhất</span></div><div><b>${formatTime(time)}</b><span>Thời gian học</span></div><div><b>${allQ}</b><span>Câu đã làm</span></div></div></article><article class="dash-card"><h2>🎯 Cột mốc tiếp theo</h2><p>Còn <b>${Math.max(0, 150 - (xp % 150))} sao</b> để lên level tiếp theo.</p><div class="level-progress"><i style="width:${pct}%"></i></div><a class="btn achievement-link" href="study-history.html">Xem nhật ký học</a></article></div><div class="dash-card"><h2>📚 Tiến độ theo môn</h2>${Object.keys(labels).map(k => { const x = subjectStats(h, k); return <div class="subject-result"><div><b>${labels[k]}</b><span>${x.attempts} lần · ${x.correct}/${x.total} câu</span></div><div class="level-progress"><i style="width:${x.rate}%"></i></div><small>${x.rate}% chính xác</small></div>`}).join('')}</div>` }function renderParent() { const el = document.querySelector('#parentApp'); if (!el) return; const d = learningData(), h = d.history, totalTime = h.reduce((n, x) => n + x.duration, 0), totalQ = h.reduce((n, x) => n + x.total, 0), correct = h.reduce((n, x) => n + x.correct, 0), rate = totalQ ? Math.round(correct / totalQ * 100) : 0, weak = Object.keys(labels).map(k => [k, subjectStats(h, k)]).sort((a, b) => a[1].rate - b[1].rate)[0]; el.innerHTML = `<div class="parent-admin dash-card"><div><small>TRUNG TÂM QUẢN LÝ</small><h2>⚙️ Cấu hình phụ huynh</h2><p>Thưởng sao, đặt lại sao và bảo vệ bằng mã PIN.</p></div><div class="admin-actions"><button id="rewardStars">⭐ Thưởng sao</button><button id="resetStars" class="danger">↺ Reset tổng sao</button><button id="changePin">🔐 Đổi PIN</button></div></div><div class="summary-grid"><article>📝<b>${h.length}</b><span>Lần ôn tập</span></article><article>⏱️<b>${formatTime(totalTime)}</b><span>Tổng thời gian</span></article><article>✅<b>${rate}%</b><span>Độ chính xác</span></article><article>❌<b>${Object.values(d.wrong).flat().length}</b><span>Câu đang sai</span></article></div><div class="parent-layout"><div class="dash-card"><h2>📈 Kết quả theo môn</h2>${Object.keys(labels).map(k => { const x = subjectStats(h, k); return `<div class="subject-result"><div><b>${labels[k]}</b><span>${x.attempts} lần · ${x.correct}/${x.total} câu · ${formatTime(x.time)}</span></div><div class="level-progress"><i style="width:${x.rate}%"></i></div><small>${x.rate}% chính xác</small></div>` }).join('')}</div><div class="dash-card"><h2>💡 Gợi ý cho phụ huynh</h2><div class="recommendation">${h.length ? Bé cần ưu tiên < b > ${ labels[weak[0]] }</b > (${ weak[1].rate }% đúng).`:'Chưa có lịch sử ôn tập.'}</div><h3>Câu sai cần ôn</h3>${Object.keys(labels).map(k => `<a class="wrong-link" href="wrong-review.html?subject=${k}">${labels[k]} <b>${(d.wrong[k] || []).length} câu →</b></a>`).join('')}</div></div><div class="dash-card"><div class="history-title"><h2>🕘 Lịch sử ôn tập</h2><a class="journal-link" href="study-history.html">Xem toàn bộ nhật ký →</a><button class="clear-history" id="clearHistory">Xóa lịch sử</button></div><div class="history-table"><div class="history-row history-head"><span>Thời gian</span><span>Môn / topic</span><span>Kết quả</span><span>Thời lượng</span><span>Thao tác</span></div>${h.slice(0, 10).map(x => `<div class="history-row"><span>${new Date(x.date).toLocaleString('vi-VN')}</span><span><b>${labels[x.subject]}</b><small>${esc(x.topic)}</small></span><span><b>${x.correct}/${x.total}</b> · ${x.score}%</span><span>${formatTime(x.duration)}</span><span class="history-actions"><button data-view="${x.id}">Xem bài</button><a href="${files[x.subject]}">Ôn topic</a></span></div>`).join('') || '<p>Chưa có dữ liệu.</p>'}</div></div>`; el.querySelectorAll('[data-view]').forEach(b => b.onclick = () => openAttemptDetails(+b.dataset.view)); const reward = document.querySelector('#rewardStars'), reset = document.querySelector('#resetStars'), pin = document.querySelector('#changePin'); reward.onclick = () => { const n = Number(prompt('Nhập số sao muốn thưởng (1–1000):', '50')); if (Number.isInteger(n) && n >= 1 && n <= 1000) { const st = state(); st.stars += n; save(st); updateUI(); alert(Đã thưởng ${ n } sao!) } }; reset.onclick = () => { if (confirm('Đặt tổng sao về 0? Lịch sử học vẫn được giữ lại.')) { const st = state(); st.stars = 0; save(st); updateUI(); alert('Đã reset tổng sao.') } }; pin.onclick = () => { const a = prompt('Nhập PIN mới (4–8 chữ số):'); if (!/^\d{4,8}$/.test(a || '')) { alert('PIN phải gồm 4–8 chữ số.'); return } const b = prompt('Nhập lại PIN mới:'); if (a !== b) { alert('PIN xác nhận không khớp.'); return } localStorage.setItem('hocvui_parent', JSON.stringify({ pin: a })); alert('Đã đổi PIN.'); }; document.querySelector('#clearHistory').onclick = () => { if (confirm('Xóa toàn bộ lịch sử?')) { d.history = []; saveLearningData(d); renderParent() } } } function renderWrong() { const el = document.querySelector('#wrongReviewApp'); if (!el) return; const subject = new URLSearchParams(location.search).get('subject') || 'math', d = learningData(); let items = [...(d.wrong[subject] || [])], i = 0, score = 0; if (!items.length) { el.innerHTML = `<div class="empty-state">🎉<h2>Không còn câu sai!</h2><a class="btn" href="${files[subject]}">Quay lại môn học</a></div>`; return } function show() { if (i >= items.length) { el.innerHTML = `<div class="result-card"><span class="result-emoji">🏆</span><h2>Hoàn thành</h2><p>Sửa đúng ${score}/${items.length} câu.</p><button class="btn" onclick="location.reload()">Ôn phần còn lại</button></div>`; return } const q = items[i]; if (!Array.isArray(q.a) || !Number.isInteger(q.ok)) { el.innerHTML = `<div class="unsupported-review"><span>🧩</span><h2>${esc(q.q || 'Bài tương tác')}</h2><p>Đây là câu ${q.type === 'match' ? 'kéo nối' : q.type === 'order' ? 'sắp xếp' : q.type === 'dictation' ? 'nghe viết' : 'tương tác'}. Hãy ôn lại trong đúng topic để có đầy đủ giao diện.</p><a class="btn" href="${files[subject]}">Mở môn ${labels[subject]}</a><button class="btn yellow" id="skipWrong">Câu tiếp theo</button></div>`; document.querySelector('#skipWrong').onclick = () => { i++; show() }; return } el.innerHTML = `<div class="quiz-card"><div class="quiz-head"><span>${labels[subject]}</span><span>Câu ${i + 1}/${items.length}</span></div><h2>${esc(q.q)}</h2><div class="options">${q.a.map((a, j) => `<button class="option" data-i="${j}">${esc(a)}</button>`).join('')}</div><div class="quiz-feedback"></div><div class="explanation"></div></div>`; el.querySelectorAll('.option').forEach(b => b.onclick = () => { const n = +b.dataset.i, buttons = [...el.querySelectorAll('.option')]; buttons.forEach(x => x.disabled = true); if (n === q.ok) { b.classList.add('correct'); score++; const streak = markWrongReview(subject, q.q, true); el.querySelector('.quiz-feedback').textContent = streak >= 2 ? '🎉 Đã nắm vững!' : '✅ Đúng! Cần đúng thêm 1 lần.'; confetti() } else { b.classList.add('wrong'); buttons[q.ok].classList.add('correct'); markWrongReview(subject, q.q, false); el.querySelector('.quiz-feedback').textContent = 'Mình xem lại nhé!' } el.querySelector('.explanation').textContent = '💡 ' + (q.ex || ''); setTimeout(() => { i++; show() }, 1700) }) } show() } document.addEventListener('DOMContentLoaded', () => { renderAchievements(); renderParent(); renderWrong() });
+const labels = { math: 'Toán', vi: 'Tiếng Việt', en: 'Tiếng Anh', iq: 'IQ' };
+const files = { math: 'math.html', vi: 'vietnamese.html', en: 'english.html', iq: 'iq.html' };
+
+function formatTime(s = 0) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m ? `${m} phút ${r} giây` : `${r} giây`;
+}
+
+function subjectStats(h, k) {
+  const a = h.filter(x => x.subject === k);
+  const total = a.reduce((n, x) => n + x.total, 0);
+  const correct = a.reduce((n, x) => n + x.correct, 0);
+  return {
+    attempts: a.length,
+    total,
+    correct,
+    rate: total ? Math.round((correct / total) * 100) : 0,
+    time: a.reduce((n, x) => n + x.duration, 0)
+  };
+}
+
+function esc(v = '') {
+  return String(v).replace(/[&<>"']/g, x => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[x]));
+}
+
+function openAttemptDetails(id) {
+  const d = learningData();
+  const x = d.history.find(a => a.id === id);
+  if (!x) return;
+  const back = document.createElement('div');
+  const modal = document.createElement('section');
+  const qs = x.questions || [];
+  back.className = 'modal-backdrop';
+  modal.className = 'attempt-modal';
+  modal.innerHTML = `<div class="attempt-modal-head"><div><small>${new Date(x.date).toLocaleString('vi-VN')}</small><h2>${labels[x.subject]} · ${esc(x.topic)}</h2><p>${x.correct}/${x.total} đúng · ${x.score}% · ${formatTime(x.duration)}</p></div><button class="modal-close">×</button></div><div>${
+    qs.length
+      ? qs.map((q, i) => `<details class="review-item ${q.correct ? 'review-ok' : 'review-bad'}"><summary><span>Câu ${i + 1}</span><b>${q.correct ? '✓ Đúng' : '✕ Sai'}</b><em>${esc(q.question)}</em></summary><p><strong>Bé trả lời:</strong> ${esc(q.chosen || 'Chưa trả lời')}</p><p><strong>Đáp án đúng:</strong> ${esc(q.correctAnswer)}</p><p class="review-explain">💡 ${esc(q.explanation)}</p></details>`).join('')
+      : '<div class="legacy-attempt">Lần thi cũ chưa lưu chi tiết từng câu. Các lần thi từ V9 trở đi có đầy đủ.</div>'
+  }</div><div class="attempt-modal-actions"><a class="btn" href="${files[x.subject]}">Ôn topic này</a><button class="btn yellow" id="closeAttempt">Đóng</button></div>`;
+  document.body.append(back, modal);
+  const close = () => {
+    back.remove();
+    modal.remove();
+  };
+  back.onclick = close;
+  modal.querySelector('.modal-close').onclick = close;
+  modal.querySelector('#closeAttempt').onclick = close;
+}
+
+function renderAchievements() {
+  const el = document.querySelector('#achievementApp');
+  if (!el) return;
+  const d = learningData();
+  const s = state();
+  const xp = s.stars;
+  const level = Math.floor(xp / 150) + 1;
+  const pct = Math.min(100, Math.round(((xp - (level - 1) * 150) / 150) * 100));
+  const h = d.history;
+  const allQ = h.reduce((n, x) => n + x.total, 0);
+  const allC = h.reduce((n, x) => n + x.correct, 0);
+  const rate = allQ ? Math.round((allC / allQ) * 100) : 0;
+  const time = h.reduce((n, x) => n + x.duration, 0);
+  const best = h.length ? Math.max(...h.map(x => x.score)) : 0;
+
+  el.innerHTML = `<div class="achievement-top"><article class="dash-card profile-card"><div class="big-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</div><div><small>HỌC VIÊN</small><h2>${esc(d.profile.name)}</h2><p>Level ${level}</p></div></article><article class="dash-card"><h2>${xp} ⭐</h2><div class="level-progress"><i style="width:${pct}%"></i></div></article></div><div class="summary-grid"><article>⭐<b>${xp}</b><span>Tổng sao</span></article><article>📝<b>${h.length}</b><span>Lần ôn</span></article><article>✅<b>${allC}</b><span>Câu đúng</span></article><article>❌<b>${Object.values(d.wrong).flat().length}</b><span>Câu cần ôn</span></article></div><div class="achievement-rich-grid"><article class="dash-card"><h2>📈 Tổng quan năng lực</h2><div class="achievement-metrics"><div><b>${rate}%</b><span>Độ chính xác</span></div><div><b>${best}%</b><span>Điểm cao nhất</span></div><div><b>${formatTime(time)}</b><span>Thời gian học</span></div><div><b>${allQ}</b><span>Câu đã làm</span></div></div></article><article class="dash-card"><h2>🎯 Cột mốc tiếp theo</h2><p>Còn <b>${Math.max(0, 150 - (xp % 150))} sao</b> để lên level tiếp theo.</p><div class="level-progress"><i style="width:${pct}%"></i></div><a class="btn achievement-link" href="study-history.html">Xem nhật ký học</a></article></div><div class="dash-card"><h2>📚 Tiến độ theo môn</h2>${Object.keys(labels).map(k => {
+    const x = subjectStats(h, k);
+    return `<div class="subject-result"><div><b>${labels[k]}</b><span>${x.attempts} lần · ${x.correct}/${x.total} câu</span></div><div class="level-progress"><i style="width:${x.rate}%"></i></div><small>${x.rate}% chính xác</small></div>`;
+  }).join('')}</div>`;
+}
+
+function renderParent() {
+  const el = document.querySelector('#parentApp');
+  if (!el) return;
+  const d = learningData();
+  const h = d.history;
+  const totalTime = h.reduce((n, x) => n + x.duration, 0);
+  const totalQ = h.reduce((n, x) => n + x.total, 0);
+  const correct = h.reduce((n, x) => n + x.correct, 0);
+  const rate = totalQ ? Math.round((correct / totalQ) * 100) : 0;
+  const weak = Object.keys(labels).map(k => [k, subjectStats(h, k)]).sort((a, b) => a[1].rate - b[1].rate)[0];
+
+  el.innerHTML = `<div class="parent-admin dash-card"><div><small>TRUNG TÂM QUẢN LÝ</small><h2>⚙️ Cấu hình phụ huynh</h2><p>Thưởng sao, đặt lại sao và bảo vệ bằng mã PIN.</p></div><div class="admin-actions"><button id="rewardStars">⭐ Thưởng sao</button><button id="resetStars" class="danger">↺ Reset tổng sao</button><button id="changePin">🔐 Đổi PIN</button></div></div><div class="summary-grid"><article>📝<b>${h.length}</b><span>Lần ôn tập</span></article><article>⏱️<b>${formatTime(totalTime)}</b><span>Tổng thời gian</span></article><article>✅<b>${rate}%</b><span>Độ chính xác</span></article><article>❌<b>${Object.values(d.wrong).flat().length}</b><span>Câu đang sai</span></article></div><div class="parent-layout"><div class="dash-card"><h2>📈 Kết quả theo môn</h2>${Object.keys(labels).map(k => {
+    const x = subjectStats(h, k);
+    return `<div class="subject-result"><div><b>${labels[k]}</b><span>${x.attempts} lần · ${x.correct}/${x.total} câu · ${formatTime(x.time)}</span></div><div class="level-progress"><i style="width:${x.rate}%"></i></div><small>${x.rate}% chính xác</small></div>`;
+  }).join('')}</div><div class="dash-card"><h2>💡 Gợi ý cho phụ huynh</h2><div class="recommendation">${h.length ? `Bé cần ưu tiên <b>${labels[weak[0]]}</b> (${weak[1].rate}% đúng).` : 'Chưa có lịch sử ôn tập.'}</div><h3>Câu sai cần ôn</h3>${Object.keys(labels).map(k => `<a class="wrong-link" href="wrong-review.html?subject=${k}">${labels[k]} <b>${(d.wrong[k] || []).length} câu →</b></a>`).join('')}</div></div><div class="dash-card"><div class="history-title"><h2>🕘 Lịch sử ôn tập</h2><a class="journal-link" href="study-history.html">Xem toàn bộ nhật ký →</a><button class="clear-history" id="clearHistory">Xóa lịch sử</button></div><div class="history-table"><div class="history-row history-head"><span>Thời gian</span><span>Môn / topic</span><span>Kết quả</span><span>Thời lượng</span><span>Thao tác</span></div>${
+    h.slice(0, 10).map(x => `<div class="history-row"><span>${new Date(x.date).toLocaleString('vi-VN')}</span><span><b>${labels[x.subject]}</b><small>${esc(x.topic)}</small></span><span><b>${x.correct}/${x.total}</b> · ${x.score}%</span><span>${formatTime(x.duration)}</span><span class="history-actions"><button data-view="${x.id}">Xem bài</button><a href="${files[x.subject]}">Ôn topic</a></span></div>`).join('') || '<p>Chưa có dữ liệu.</p>'
+  }</div></div>`;
+
+  el.querySelectorAll('[data-view]').forEach(b => {
+    b.onclick = () => openAttemptDetails(+b.dataset.view);
+  });
+
+  document.querySelector('#rewardStars').onclick = () => {
+    const n = Number(prompt('Nhập số sao muốn thưởng (1–1000):', '50'));
+    if (Number.isInteger(n) && n >= 1 && n <= 1000) {
+      const st = state();
+      st.stars += n;
+      save(st);
+      updateUI();
+      alert(`Đã thưởng ${n} sao!`);
+    }
+  };
+
+  document.querySelector('#resetStars').onclick = () => {
+    if (confirm('Đặt tổng sao về 0? Lịch sử học vẫn được giữ lại.')) {
+      const st = state();
+      st.stars = 0;
+      save(st);
+      updateUI();
+      alert('Đã reset tổng sao.');
+    }
+  };
+
+  document.querySelector('#changePin').onclick = () => {
+    const a = prompt('Nhập PIN mới (4–8 chữ số):');
+    if (!/^\d{4,8}$/.test(a || '')) {
+      alert('PIN phải gồm 4–8 chữ số.');
+      return;
+    }
+    const b = prompt('Nhập lại PIN mới:');
+    if (a !== b) {
+      alert('PIN xác nhận không khớp.');
+      return;
+    }
+    localStorage.setItem('hocvui_parent', JSON.stringify({ pin: a }));
+    alert('Đã đổi PIN.');
+  };
+
+  document.querySelector('#clearHistory').onclick = () => {
+    if (confirm('Xóa toàn bộ lịch sử?')) {
+      d.history = [];
+      saveLearningData(d);
+      renderParent();
+    }
+  };
+}
+
+function renderWrong() {
+  const el = document.querySelector('#wrongReviewApp');
+  if (!el) return;
+  const subject = new URLSearchParams(location.search).get('subject') || 'math';
+  const d = learningData();
+  const items = [...(d.wrong[subject] || [])];
+  let i = 0;
+  let score = 0;
+
+  if (!items.length) {
+    el.innerHTML = `<div class="empty-state">🎉<h2>Không còn câu sai!</h2><a class="btn" href="${files[subject]}">Quay lại môn học</a></div>`;
+    return;
+  }
+
+  function show() {
+    if (i >= items.length) {
+      el.innerHTML = `<div class="result-card"><span class="result-emoji">🏆</span><h2>Hoàn thành</h2><p>Sửa đúng ${score}/${items.length} câu.</p><button class="btn" onclick="location.reload()">Ôn phần còn lại</button></div>`;
+      return;
+    }
+    const q = items[i];
+    if (!Array.isArray(q.a) || !Number.isInteger(q.ok)) {
+      el.innerHTML = `<div class="unsupported-review"><span>🧩</span><h2>${esc(q.q || 'Bài tương tác')}</h2><p>Đây là câu ${q.type === 'match' ? 'kéo nối' : q.type === 'order' ? 'sắp xếp' : q.type === 'dictation' ? 'nghe viết' : 'tương tác'}. Hãy ôn lại trong đúng topic để có đầy đủ giao diện.</p><a class="btn" href="${files[subject]}">Mở môn ${labels[subject]}</a><button class="btn yellow" id="skipWrong">Câu tiếp theo</button></div>`;
+      document.querySelector('#skipWrong').onclick = () => {
+        i++;
+        show();
+      };
+      return;
+    }
+
+    el.innerHTML = `<div class="quiz-card"><div class="quiz-head"><span>${labels[subject]}</span><span>Câu ${i + 1}/${items.length}</span></div><h2>${esc(q.q)}</h2><div class="options">${q.a.map((a, j) => `<button class="option" data-i="${j}">${esc(a)}</button>`).join('')}</div><div class="quiz-feedback"></div><div class="explanation"></div></div>`;
+    el.querySelectorAll('.option').forEach(b => {
+      b.onclick = () => {
+        const n = +b.dataset.i;
+        const buttons = [...el.querySelectorAll('.option')];
+        buttons.forEach(x => {
+          x.disabled = true;
+        });
+        if (n === q.ok) {
+          b.classList.add('correct');
+          score++;
+          const streak = markWrongReview(subject, q.q, true);
+          el.querySelector('.quiz-feedback').textContent = streak >= 2 ? '🎉 Đã nắm vững!' : '✅ Đúng! Cần đúng thêm 1 lần.';
+          confetti();
+        } else {
+          b.classList.add('wrong');
+          buttons[q.ok].classList.add('correct');
+          markWrongReview(subject, q.q, false);
+          el.querySelector('.quiz-feedback').textContent = 'Mình xem lại nhé!';
+        }
+        el.querySelector('.explanation').textContent = '💡 ' + (q.ex || '');
+        setTimeout(() => {
+          i++;
+          show();
+        }, 1700);
+      };
+    });
+  }
+
+  show();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAchievements();
+  renderParent();
+  renderWrong();
+});

@@ -1,18 +1,87 @@
-function state() { return Object.assign({ stars: 120, badges: 3, streak: 5, scores: { math: 65, vi: 45, en: 30, iq: 55 } }, JSON.parse(localStorage.getItem('hocvui_state') || '{}')) } function save(s) { localStorage.setItem('hocvui_state', JSON.stringify(s)) } function updateUI() { const s = state(); document.querySelectorAll('[data-stars]').forEach(x => x.textContent = s.stars) } function confetti() { for (let i = 0; i < 25; i++) { let c = document.createElement('i'); c.className = 'confetti'; c.style.setProperty('--c', ['#ff6ba6', '#ffc83d', '#32c786', '#43bdf0', '#6c5ce7'][i % 5]); c.style.setProperty('--x', (Math.random() * 400 - 200) + 'px'); c.style.setProperty('--y', (Math.random() * -350 + 150) + 'px'); document.body.appendChild(c); setTimeout(() => c.remove(), 1100) } } document.addEventListener('DOMContentLoaded', updateUI)
- 
-window.learningData = () => { const d = JSON.parse(localStorage.getItem('hocvui_learning') || '{"profile":{"name":"Bé An","avatar":""},"history":[],"wrong":{},"wrongArchive":{},"masteredWrong":{}}'); d.profile = d.profile || { name: 'Bé An', avatar: '' }; d.history = d.history || []; d.wrong = d.wrong || {}; d.wrongArchive = d.wrongArchive || {}; d.masteredWrong = d.masteredWrong || {}; return d };
-window.saveLearningData = d => localStorage.setItem('hocvui_learning', JSON.stringify(d));
-window.recordAttempt = function (subject, topic, total, correct, duration, wrong, questions = []) { const d = learningData(); d.wrongArchive = d.wrongArchive || {}; d.masteredWrong = d.masteredWrong || {}; d.history.unshift({ id: Date.now(), date: new Date().toISOString(), subject, topic, total, correct, duration, score: Math.round(correct / total * 100), questions }); d.history = d.history.slice(0, 100); d.wrong[subject] = d.wrong[subject] || []; d.wrongArchive[subject] = d.wrongArchive[subject] || []; wrong.forEach(q => { const packed = { ...q, firstWrongAt: new Date().toISOString(), reviewCorrect: 0 }; if (!d.wrong[subject].some(x => x.q === q.q)) d.wrong[subject].push(packed); if (!d.wrongArchive[subject].some(x => x.q === q.q)) d.wrongArchive[subject].push(packed) }); saveLearningData(d) };
-window.markWrongReview = function (subject, q, isCorrect) { const d = learningData(); d.wrongArchive = d.wrongArchive || {}; d.masteredWrong = d.masteredWrong || {}; d.wrong[subject] = d.wrong[subject] || []; d.masteredWrong[subject] = d.masteredWrong[subject] || []; const item = d.wrong[subject].find(x => x.q === q); if (!item) return; if (isCorrect) { item.reviewCorrect = (item.reviewCorrect || 0) + 1; item.lastReviewedAt = new Date().toISOString(); if (item.reviewCorrect >= 2) { d.wrong[subject] = d.wrong[subject].filter(x => x.q !== q); d.masteredWrong[subject].push({ ...item, masteredAt: new Date().toISOString() }) } } else { item.reviewCorrect = 0; item.lastReviewedAt = new Date().toISOString() } saveLearningData(d); return item.reviewCorrect || 0 };
-function initProfile() { const d = learningData(); document.querySelectorAll('.profile-pill').forEach(p => { p.innerHTML = <span class="nav-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}"> : '👧'}</span><span class="nav-name">${d.profile.name}</span> · ⭐ <span data-stars>${state().stars}</span>`; p.style.cursor = 'pointer'; p.onclick = openProfile }); }
-function openProfile() { const d = learningData(), back = document.createElement('div'), box = document.createElement('div'); back.className = 'modal-backdrop'; box.className = 'profile-modal'; box.innerHTML = <button class="modal-close">×</button><h2>👋 Hồ sơ của Bé</h2><div class="avatar-preview">${d.profile.avatar ? `<img src="${d.profile.avatar}"> : '👧'}</div><label>Tên hiển thị<input id="profileName" value="${d.profile.name}"></label><label class="upload-label">📷 Chọn ảnh đại diện<input type="file" id="avatarFile" accept="image/*"></label><small>Ảnh được lưu trên thiết bị, không tải lên máy chủ.</small><button class="btn" id="saveProfile">Lưu hồ sơ</button>`; document.body.append(back, box); const close = () => { back.remove(); box.remove() }; back.onclick = close; box.querySelector('.modal-close').onclick = close; let avatar = d.profile.avatar; box.querySelector('#avatarFile').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 1500000) { alert('Vui lòng chọn ảnh dưới 1.5 MB'); return } const r = new FileReader; r.onload = () => { avatar = r.result; box.querySelector('.avatar-preview').innerHTML = <img src="${avatar}"> }; r.readAsDataURL(f) }; box.querySelector('#saveProfile').onclick = () => { d.profile.name = box.querySelector('#profileName').value.trim() || 'Bé An'; d.profile.avatar = avatar; saveLearningData(d); close(); initProfile() } }
-document.addEventListener('DOMContentLoaded', initProfile);
- 
-window.getEntertainmentConfig = () => Object.assign({ enabled: true, coloring: true, connect: true, dailyMinutes: 20 }, JSON.parse(localStorage.getItem('hocvui_entertainment') || '{}'));
-window.saveEntertainmentConfig = c => localStorage.setItem('hocvui_entertainment', JSON.stringify(c));
-window.getEntertainmentUsage = () => { const key = new Date().toISOString().slice(0, 10), raw = JSON.parse(localStorage.getItem('hocvui_ent_usage') || '{}'); return { key, minutes: raw.key === key ? (raw.minutes || 0) : 0 } };
-window.saveEntertainmentUsage = minutes => localStorage.setItem('hocvui_ent_usage', JSON.stringify({ key: new Date().toISOString().slice(0, 10), minutes }));
-Bạn đã gửi
-Hnnmm
-Bạn đã gửi
-Hình ảnh (function () { function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 } function rng(seed) { return () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296) } function shuffled(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a } function numericVariant(q, r, index) { const m = q.q && q.q.match(/^\s*(\d+)\s*([+\-])\s*(\d+)\s*=\s*\?/); if (!m) return null; let op = m[2], limit = /100/.test(q.topic || '') ? 100 : /20/.test(q.topic || '') ? 20 : 10, a, b, c; if (op === '+') { a = Math.floor(r() * (limit + 1)); b = Math.floor(r() * (limit - a + 1)); c = a + b } else { a = Math.floor(r() * (limit + 1)); b = Math.floor(r() * (a + 1)); c = a - b } let vals = new Set([c]); while (vals.size < 4) { let v = Math.max(0, Math.min(limit, c + Math.floor(r() * 9) - 4)); vals.add(v) } let arr = shuffled([...vals], r).map(String); return { ...q, q: ${a} ${op} ${b} = ?, a: arr, ok: arr.indexOf(String(c)), ex: ${a} ${op} ${b} = ${c}., variant: index } } function variant(base, i, key) { const r = rng(hash(key + '|' + i)); let q = JSON.parse(JSON.stringify(base)); let n = numericVariant(q, r, i); if (n) return n; if (q.a && Number.isInteger(q.ok)) { let correct = q.a[q.ok], arr = shuffled(q.a, r); q.a = arr; q.ok = arr.indexOf(correct) } if (q.type === 'match' && q.pairs) q.pairs = shuffled(q.pairs, r); if (q.type === 'order' && q.words) q.words = shuffled(q.words, r); q.variant = i; q.bankCode = ${key.toUpperCase()}-${String(i + 1).padStart(3, '0')}; return q } function expand(bank) { Object.entries(bank || {}).forEach(([key, t]) => { if (!Array.isArray(t.questions) || !t.questions.length) return; const base = t.questions.map(x => ({ ...x, topic: t.name })), list = []; for (let i = 0; i < 500; i++)list.push(variant(base[i % base.length], i, key)); t.questions = list }) } expand(window.MATH_TOPICS); expand(window.SUBJECT_BANK) })();
+(function () {
+  function hash(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function rng(seed) {
+    return () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
+  }
+
+  function shuffled(a, r) {
+    a = [...a];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function numericVariant(q, r, index) {
+    const m = q.q && q.q.match(/^\s*(\d+)\s*([+\-])\s*(\d+)\s*=\s*\?/);
+    if (!m) return null;
+    const op = m[2];
+    const limit = /100/.test(q.topic || '') ? 100 : /20/.test(q.topic || '') ? 20 : 10;
+    let a, b, c;
+    if (op === '+') {
+      a = Math.floor(r() * (limit + 1));
+      b = Math.floor(r() * (limit - a + 1));
+      c = a + b;
+    } else {
+      a = Math.floor(r() * (limit + 1));
+      b = Math.floor(r() * (a + 1));
+      c = a - b;
+    }
+    const vals = new Set([c]);
+    while (vals.size < 4) {
+      const v = Math.max(0, Math.min(limit, c + Math.floor(r() * 9) - 4));
+      vals.add(v);
+    }
+    const arr = shuffled([...vals], r).map(String);
+    return {
+      ...q,
+      q: `${a} ${op} ${b} = ?`,
+      a: arr,
+      ok: arr.indexOf(String(c)),
+      ex: `${a} ${op} ${b} = ${c}.`,
+      variant: index
+    };
+  }
+
+  function variant(base, i, key) {
+    const r = rng(hash(key + '|' + i));
+    const q = JSON.parse(JSON.stringify(base));
+    const n = numericVariant(q, r, i);
+    if (n) return n;
+    if (q.a && Number.isInteger(q.ok)) {
+      const correct = q.a[q.ok];
+      const arr = shuffled(q.a, r);
+      q.a = arr;
+      q.ok = arr.indexOf(correct);
+    }
+    if (q.type === 'match' && q.pairs) q.pairs = shuffled(q.pairs, r);
+    if (q.type === 'order' && q.words) q.words = shuffled(q.words, r);
+    q.variant = i;
+    q.bankCode = `${key.toUpperCase()}-${String(i + 1).padStart(3, '0')}`;
+    return q;
+  }
+
+  function expand(bank) {
+    Object.entries(bank || {}).forEach(([key, t]) => {
+      if (!Array.isArray(t.questions) || !t.questions.length) return;
+      const base = t.questions.map(x => ({ ...x, topic: t.name }));
+      const list = [];
+      for (let i = 0; i < 500; i++) {
+        list.push(variant(base[i % base.length], i, key));
+      }
+      t.questions = list;
+    });
+  }
+
+  expand(window.MATH_TOPICS);
+  expand(window.SUBJECT_BANK);
+})();
