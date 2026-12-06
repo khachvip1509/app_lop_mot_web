@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bé Học Vui - Ôn tập lớp 1</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+--primary:#4F9CF9;
+--secondary:#FFD43B;
+--orange:#FF922B;
+--success:#57CC99;
+--dark:#203040;
+--light:#F8FBFF;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+font-family:'Nunito',sans-serif;
+background:var(--light);
+color:var(--dark);
+line-height:1.6;
+}
+
+.container{
+width:90%;
+max-width:1200px;
+margin:auto;
+}
+
+section{
+padding:80px 0;
+}
+
+h1,h2,h3{
+font-family:'Poppins',sans-serif;
+}
+
+.btn{
+display:inline-block;
+padding:14px 28px;
+border-radius:50px;
+text-decoration:none;
+font-weight:700;
+transition:.3s;
+cursor:pointer;
+}
+
+.btn-primary{
+background:var(--orange);
+color:white;
+}
+
+.btn-primary:hover{
+transform:translateY(-3px);
+}
+
+.btn-secondary{
+background:white;
+color:var(--primary);
+margin-left:10px;
+}
+
+header{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+background:white;
+box-shadow:0 2px 15px rgba(0,0,0,.08);
+z-index:999;
+}
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 0;
+}
+
+.logo{
+font-size:26px;
+font-weight:700;
+color:var(--primary);
+}
+
+.nav-links{
+display:flex;
+gap:20px;
+}
+
+.nav-links a{
+text-decoration:none;
+color:var(--dark);
+font-weight:600;
+}
+
+.nav-links a:hover{
+color:var(--primary);
+}
+
+.hero{
+padding-top:140px;
+background:linear-gradient(135deg,#4F9CF9,#6BCBFF);
+color:white;
+}
+
+.hero-content{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:40px;
+align-items:center;
+}
+
+.hero h1{
+font-size:50px;
+margin-bottom:20px;
+}
+
+.hero p{
+font-size:20px;
+margin-bottom:25px;
+}
+
+.hero img{
+width:100%;
+}
+
+.section-title{
+text-align:center;
+margin-bottom:50px;
+}
+
+.section-title h2{
+font-size:38px;
+margin-bottom:10px;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:25px;
+}
+
+.card{
+background:white;
+padding:30px;
+border-radius:25px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.card-icon{
+font-size:60px;
+margin-bottom:15px;
+}
+
+.card h3{
+margin-bottom:15px;
+}
+
+.card ul{
+list-style:none;
+margin-bottom:20px;
+}
+
+.card ul li{
+margin-bottom:6px;
+}
+
+.learning{
+background:white;
+}
+
+.subject-banner{
+background:linear-gradient(135deg,#ffffff,#edf6ff);
+padding:30px;
+border-radius:25px;
+margin-bottom:30px;
+}
+
+.subject-cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:20px;
+}
+
+.subject-item{
+background:white;
+padding:20px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+font-weight:700;
+}
+
+.badges{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+margin-top:30px;
+}
+
+.badge{
+background:white;
+padding:20px 30px;
+border-radius:20px;
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+font-size:20px;
+}
+
+.progress-box{
+max-width:700px;
+margin:auto;
+}
+
+.progress{
+margin:20px 0;
+}
+
+.progress-bar{
+height:18px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+}
+
+.progress-fill{
+height:100%;
+background:var(--primary);
+}
+
+.contact{
+background:white;
+}
+
+form{
+display:grid;
+gap:15px;
+max-width:600px;
+margin:auto;
+}
+
+input,textarea{
+padding:15px;
+border-radius:12px;
+border:1px solid #ddd;
+font-size:16px;
+}
+
+textarea{
+height:120px;
+resize:none;
+}
+
+footer{
+background:#203040;
+color:white;
+padding:30px;
+text-align:center;
+}
+
+.bottom-nav{
+display:none;
+}
+
+@media(max-width:768px){
+
+.hero-content{
+grid-template-columns:1fr;
+text-align:center;
+}
+
+.hero h1{
+font-size:34px;
+}
+
+.nav-links{
+display:none;
+}
+
+.bottom-nav{
+display:flex;
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:white;
+justify-content:space-around;
+padding:12px;
+box-shadow:0 -5px 15px rgba(0,0,0,.1);
+z-index:999;
+}
+
+.bottom-nav a{
+text-decoration:none;
+color:#555;
+font-size:13px;
+font-weight:700;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="container navbar">
+<div class="logo">🎓 Bé Học Vui</div>
+
+<nav class="nav-links">
+<a href="#home">Trang chủ</a>
+<a href="#toan">Toán</a>
+<a href="#tv">Tiếng Việt</a>
+<a href="#ta">Tiếng Anh</a>
+<a href="#iq">IQ</a>
+<a href="#do">Câu đố</a>
+<a href="#contact">Liên hệ</a>
+</nav>
+
+</div>
+</header>
+
+<section class="hero" id="home">
+<div class="container hero-content">
+
+<div>
+<h1>Học Vui Mỗi Ngày Cùng Học Sinh Lớp 1</h1>
+
+<p>
+Ôn tập Toán, Tiếng Việt, Tiếng Anh và phát triển tư duy
+thông qua các bài học sinh động và hấp dẫn.
+</p>
+
+<a href="#subjects" class="btn btn-primary">
+Bắt đầu học ngay
+</a>
+
+<a href="#toan" class="btn btn-secondary">
+Khám phá
+</a>
+</div>
+
+<div>
+<img src="https://cdn-icons-png.flaticon.com/512/3468/3468377.png">
+</div>
+
+</div>
+</section>
+
+<section id="subjects">
+
+<div class="container">
+
+<div class="section-title">
+<h2>Chọn Môn Học</h2>
+<p>Khám phá các nội dung dành riêng cho học sinh lớp 1</p>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<div class="card-icon">🔢</div>
+<h3>Toán Lớp 1</h3>
+<ul>
+<li>Đếm số</li>
+<li>Phép cộng</li>
+<li>Phép trừ</li>
+<li>Hình học</li>
+</ul>
+</div>
+
+<div class="card">
+<div class="card-icon">📖</div>
+<h3>Tiếng Việt</h3>
+<ul>
+<li>Học vần</li>
+<li>Ghép chữ</li>
+<li>Đọc hiểu</li>
+<li>Chính tả</li>
+</ul>
+</div>
+
+<div class="card">
+<div class="card-icon">🇬🇧</div>
+<h3>Tiếng Anh</h3>
+<ul>
+<li>Từ vựng</li>
+<li>Phonics</li>
+<li>Nghe phát âm</li>
+<li>Flashcard</li>
+</ul>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="learning" id="toan">
+<div class="container">
+
+<div class="subject-banner">
+<h2>🔢 Luyện Toán Lớp 1</h2>
+<p>Học số đếm, cộng trừ và tư duy toán học.</p>
+</div>
+
+<div class="subject-cards">
+<div class="subject-item">🔢 Đếm số</div>
+<div class="subject-item">➕ Phép cộng</div>
+<div class="subject-item">➖ Phép trừ</div>
+<div class="subject-item">📏 So sánh số</div>
+<div class="subject-item">🔺 Hình học</div>
+<div class="subject-item">🏆 Kiểm tra</div>
+</div>
+
+</div>
+</section>
+
+<section id="tv">
+
+<div class="container">
+
+<div class="subject-banner">
+<h2>📖 Tiếng Việt Lớp 1</h2>
+<p>Học chữ cái, vần, từ và đọc hiểu.</p>
+</div>
+
+<div class="subject-cards">
+<div class="subject-item">🔤 Bảng chữ cái</div>
+<div class="subject-item">📚 Học vần</div>
+<div class="subject-item">✏️ Ghép chữ</div>
+<div class="subject-item">📝 Chính tả</div>
+<div class="subject-item">📖 Đọc hiểu</div>
+<div class="subject-item">🎮 Trò chơi chữ</div>
+</div>
+
+</div>
+
+</section>
+
+<section id="ta">
+
+<div class="container">
+
+<div class="subject-banner">
+<h2>🇬🇧 Tiếng Anh Cho Bé</h2>
+<p>Học từ vựng và phát âm dễ dàng.</p>
+</div>
+
+<div class="subject-cards">
+<div class="subject-item">🍎 Fruits</div>
+<div class="subject-item">🐶 Animals</div>
+<div class="subject-item">🎨 Colors</div>
+<div class="subject-item">🏫 School</div>
+<div class="subject-item">👨‍👩‍👧 Family</div>
+<div class="subject-item">🚗 Transport</div>
+</div>
+
+</div>
+
+</section>
+
+<section id="iq">
+
+<div class="container">
+
+<div class="section-title">
+<h2>🧠 Câu Đố IQ</h2>
+<p>Rèn luyện tư duy logic mỗi ngày</p>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h3>🔍 Tìm điểm khác nhau</h3>
+</div>
+
+<div class="card">
+<h3>🧩 Ghép hình</h3>
+</div>
+
+<div class="card">
+<h3>📈 Tìm quy luật</h3>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="do">
+
+<div class="container">
+
+<div class="section-title">
+<h2>🎭 Câu Đố Dân Gian</h2>
+<p>Học vui qua các câu đố truyền thống</p>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h3>🐓 Con gì sáng sớm gáy vang?</h3>
+<button class="btn btn-primary answer-btn">
+Xem đáp án
+</button>
+
+<p class="answer" style="display:none;margin-top:15px;">
+✅ Con gà trống
+</p>
+</div>
+
+<div class="card">
+<h3>Cái gì càng lấy càng lớn?</h3>
+<button class="btn btn-primary answer-btn">
+Xem đáp án
+</button>
+
+<p class="answer" style="display:none;margin-top:15px;">
+✅ Cái hố
+</p>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<div class="container">
+
+<div class="section-title">
+<h2>🏆 Thành Tích</h2>
+</div>
+
+<div class="badges">
+<div class="badge">🥇 Siêu Toán</div>
+<div class="badge">📖 Giỏi Tiếng Việt</div>
+<div class="badge">🇬🇧 Anh Văn Nhí</div>
+<div class="badge">🧠 Nhà Tư Duy</div>
+</div>
+
+<div class="progress-box">
+
+<div class="progress">
+Toán
+<div class="progress-bar">
+<div class="progress-fill" style="width:80%;"></div>
+</div>
+</div>
+
+<div class="progress">
+Tiếng Việt
+<div class="progress-bar">
+<div class="progress-fill" style="width:70%;"></div>
+</div>
+</div>
+
+<div class="progress">
+Tiếng Anh
+<div class="progress-bar">
+<div class="progress-fill" style="width:60%;"></div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="contact" id="contact">
+
+<div class="container">
+
+<div class="section-title">
+<h2>📞 Liên Hệ</h2>
+<p>Gửi góp ý cho chúng tôi</p>
+</div>
+
+<form id="contactForm">
+
+<input type="text" placeholder="Họ tên">
+
+<input type="email" placeholder="Email">
+
+<input type="tel" placeholder="Số điện thoại">
+
+<textarea placeholder="Nội dung"></textarea>
+
+<button class="btn btn-primary">
+Gửi liên hệ
+</button>
+
+</form>
+
+</div>
+
+</section>
+
+<footer>
+
+<p>© 2026 Bé Học Vui - Website ôn tập cho học sinh lớp 1</p>
+
+</footer>
+
+<div class="bottom-nav">
+<a href="#home">🏠<br>Trang chủ</a>
+<a href="#toan">🔢<br>Toán</a>
+<a href="#tv">📖<br>TV</a>
+<a href="#ta">🇬🇧<br>TA</a>
+<a href="#contact">📞<br>Liên hệ</a>
+</div>
+
+<script>
+
+document.querySelectorAll(".answer-btn").forEach(btn=>{
+
+btn.addEventListener("click",()=>{
+
+let answer=btn.nextElementSibling;
+
+if(answer.style.display==="none"){
+answer.style.display="block";
+btn.innerText="Ẩn đáp án";
+}
+else{
+answer.style.display="none";
+btn.innerText="Xem đáp án";
+}
+
+});
+
+});
+
+document.getElementById("contactForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+alert("✅ Cảm ơn bạn đã gửi liên hệ!");
+
+});
+
+</script>
+
+</body>
+</html>

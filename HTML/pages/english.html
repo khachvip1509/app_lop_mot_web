@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+ 
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Ngân hàng Tiếng Anh lớp 1 | Học Vui Lớp 1</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+ 
+<body data-subject="english" data-color="#43bdf0">
+    <header class="header">
+        <div class="container nav"><a class="logo" href="../index.html"><b>★</b>Học Vui Lớp 1</a>
+            <nav class="links"><a class="" href="../index.html">Trang chủ</a><a class="" href="math.html">Toán</a><a
+                    class="" href="vietnamese.html">Tiếng Việt</a><a class="active" href="english.html">Tiếng Anh</a><a
+                    class="" href="iq.html">IQ</a><a class="" href="entertainment.html">Giải trí</a><a class=""
+                    href="achievements.html">Thành tích</a><a class="" href="parent.html">Góc phụ huynh</a></nav>
+            <div class="profile-pill">⭐ <span data-stars>120</span></div><button class="menu">☰</button>
+        </div>
+    </header>
+    <main>
+        <section class="page-hero subject-bank-hero" style="--accent:#43bdf0">
+            <div class="container"><span class="badge">🔤 NGÂN HÀNG ENGLISH</span>
+                <h1>Learn English by topic</h1>
+                <p>Chọn topic, số câu và chế độ xáo trộn. Mỗi đáp án đều có giải thích ngắn, phù hợp với bé lớp 1.</p>
+            </div>
+        </section>
+        <section class="section topic-section">
+            <div class="container">
+                <div class="heading"><small>CHỌN TOPIC</small>
+                    <h2>Hôm nay bé muốn ôn phần nào?</h2>
+                    <p id="bankSummary"></p>
+                </div>
+                <div class="topic-grid" id="topicGrid"></div>
+            </div>
+        </section>
+        <section class="section soft" id="practice">
+            <div class="container practice-layout">
+                <aside class="practice-settings"><span class="badge">⚙️ TÙY CHỌN ÔN TẬP</span>
+                    <h2 id="selectedTopicName">Ôn tập tổng hợp</h2><label>Số câu<select id="questionCount">
+                            <option>5</option>
+                            <option selected>10</option>
+                            <option>15</option>
+                            <option>20</option>
+                        </select></label><label>Thời gian làm bài<select id="timeLimit">
+                            <option value="0">Không giới hạn</option>
+                            <option value="300">5 phút</option>
+                            <option value="600" selected>10 phút</option>
+                            <option value="900">15 phút</option>
+                            <option value="1200">20 phút</option>
+                        </select></label>
+                    <details class="advanced-options">
+                        <summary>⚙️ Tùy chọn nâng cao</summary>
+                        <div class="advanced-content"><label class="switch-row"><span><b>Xáo trộn câu hỏi</b><small>Mỗi
+                                        lần học là một đề mới</small></span><input id="shuffleQuestions" type="checkbox"
+                                    checked></label><label class="switch-row"><span><b>Xáo trộn đáp án</b><small>Không
+                                        học thuộc vị trí đáp án</small></span><input id="shuffleAnswers" type="checkbox"
+                                    checked></label><label class="switch-row"><span><b>Hiện lời giải</b><small>Giải
+                                        thích ngắn sau mỗi câu</small></span><input id="showExplanation" type="checkbox"
+                                    checked></label>
+                            <p class="api-note"><b>Ngân hàng mở rộng:</b> 500 biến thể cho mỗi chủ đề, sinh offline theo
+                                mẫu kiến thức lớp 1.</p>
+                        </div>
+                    </details><button class="btn" id="startPractice">🚀 Bắt đầu ôn tập</button><button
+                        class="wrong-review-btn" type="button"
+                        onclick="location.href='wrong-review.html?subject=english'">❌ Ôn lại câu sai <span
+                            data-wrong-count="english"></span></button>
+                </aside>
+                <div class="bank-stats">
+                    <article><span>📚</span><strong id="questionTotal">0</strong><small>Câu hỏi nội bộ</small></article>
+                    <article><span>🧩</span><strong>6</strong><small>Chủ đề lớp 1</small></article>
+                    <article><span>🔀</span><strong>2</strong><small>Kiểu xáo trộn</small></article>
+                    <article><span>💾</span><strong>Offline</strong><small>Học không cần mạng</small></article>
+                </div>
+            </div>
+        </section>
+        <section class="section quiz-area" id="quizSection" hidden>
+            <div class="container quiz-wrap">
+                <div class="session-progress">
+                    <div><b id="sessionTopic">Ôn tập</b><span class="session-meta"><b id="countdown">⏱ 10:00</b><span
+                                id="sessionCount">Câu 1/10</span></span></div>
+                    <div class="progress"><i id="sessionBar" style="--p:10%"></i></div>
+                </div>
+                <div class="question-navigator" id="questionNavigator" aria-label="Danh sách câu hỏi"></div>
+                <div class="quiz-card" id="subjectQuiz">
+                    <div class="quiz-head"><span id="bankCount">Câu 1/10</span><span>Điểm: <b id="sessionScore">0</b> ·
+                            ⭐ <b data-stars>120</b></span></div>
+                    <h2 id="bankQuestion"></h2>
+                    <div class="options" id="bankOptions"></div>
+                    <div class="quiz-feedback" id="bankFeedback"></div>
+                    <div class="explanation" id="bankExplanation"></div><button class="btn next-btn" id="nextQuestion"
+                        hidden>Câu tiếp theo →</button>
+                </div>
+                <div class="result-card" id="resultCard" hidden></div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div><a class="logo" href="../index.html"><b>★</b>Học Vui Lớp 1</a>
+                <p>Ngân hàng câu hỏi lớp 1 theo từng chủ đề.</p>
+            </div>
+            <div><b>Môn học</b><a href="math.html">Toán</a><a href="vietnamese.html">Tiếng Việt</a><a
+                    href="english.html">Tiếng Anh</a><a href="iq.html">IQ</a></div>
+            <div><b>Gia đình</b><a href="entertainment.html">Giải trí</a><a href="achievements.html">Thành tích</a><a
+                    href="study-history.html">Nhật ký học</a><a href="parent.html">Góc phụ huynh</a></div>
+        </div>
+    </footer>
+    <script src="../js/app.js"></script>
+    <script src="../js/english-bank.js"></script>
+    <script src="../js/bank-expander.js"></script>
+    <script src="../js/subject-practice.js"></script>
+</body>
+ 
+</html>
+Đã gửi
+Soạn
+Viết cho Thanh Nga Phạm

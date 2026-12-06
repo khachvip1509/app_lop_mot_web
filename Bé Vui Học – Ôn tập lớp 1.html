@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bé Vui Học – Ôn tập lớp 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EC;--card:#fff;--ink:#2B2A4C;--mute:#6B6A8A;--math:#4F8CFF;--viet:#FF7A59;--eng:#25B58A;--sun:#FFC93C;--ok:#25B58A;--bad:#FF5D73;--line:#F0E4CC;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1B33;--card:#2A2950;--ink:#F5F3FF;--mute:#B5B3D6;--line:#3B3A66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1C1B33;--card:#2A2950;--ink:#F5F3FF;--mute:#B5B3D6;--line:#3B3A66;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.35}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.hi{font-size:22px;font-weight:800}
+.hi small{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+.stars{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800}
+.hero{margin-top:16px;border-radius:28px;padding:20px;color:#fff;background:linear-gradient(135deg,#6C7BFF,#4F8CFF 60%,#25B5D8);position:relative;overflow:hidden}
+.hero h1{margin:0 0 4px;font-size:26px;line-height:1.15}
+.hero p{margin:0 0 14px;opacity:.95}
+.hero .mascot{position:absolute;right:10px;bottom:-6px;font-size:84px;transform:rotate(-8deg)}
+.btn{border:0;border-radius:18px;padding:14px 22px;font:800 18px "Baloo 2",sans-serif;background:var(--sun);color:#3A2A00;box-shadow:0 5px 0 #E0A800;cursor:pointer;min-height:52px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #E0A800}
+h2{font-size:20px;margin:24px 0 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.sub{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:14px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;min-height:84px}
+.sub:active{transform:scale(.98)}
+.ico{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;font-size:32px;color:#fff;flex:none}
+.sub b{font-size:20px;display:block}
+.sub span{color:var(--mute);font-size:14px}
+.bar{height:8px;border-radius:8px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px}
+.daily{display:flex;gap:8px;justify-content:space-between}
+.day{flex:1;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 0;font-size:13px;color:var(--mute)}
+.day.on{background:var(--sun);border-color:var(--sun);color:#3A2A00;font-weight:800}
+.day em{display:block;font-style:normal;font-size:18px}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet.open{display:block}
+.sheet .in{max-width:480px;margin:0 auto}
+.back{background:none;border:0;font:700 16px "Baloo 2",sans-serif;color:var(--mute);padding:8px 0;cursor:pointer}
+.prog{height:12px;border-radius:12px;background:var(--line);overflow:hidden;margin:8px 0 18px}
+.prog i{display:block;height:100%;width:0;transition:width .3s}
+.q{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:24px 16px;text-align:center}
+.q .big{font-size:56px;line-height:1.1;margin:6px 0}
+.q p{margin:0;font-size:20px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opt{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font:800 26px "Baloo 2",sans-serif;padding:16px 8px;min-height:68px;cursor:pointer}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.msg{text-align:center;font-size:20px;font-weight:800;min-height:30px;margin:14px 0 6px}
+.done{text-align:center;padding:30px 0}
+.done .big{font-size:84px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line);z-index:10}
+nav a{flex:1;max-width:120px;text-align:center;text-decoration:none;color:var(--mute);font-size:12px;font-weight:700}
+nav a.on{color:var(--math)}
+nav a span{display:block;font-size:22px}
+.wrap{padding-bottom:90px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="hi">Chào bé An! 👋<small>Hôm nay mình học gì nào?</small></div>
+    <div class="stars">⭐ <span id="st">12</span></div>
+  </div>
+
+  <section class="hero">
+    <h1>Học 5 phút<br>nhận 1 ngôi sao!</h1>
+    <p>Bài ôn hôm nay đã sẵn sàng</p>
+    <button class="btn" onclick="openSub('math')">▶ Bắt đầu học</button>
+    <div class="mascot">🦉</div>
+  </section>
+
+  <h2>Chọn môn học</h2>
+  <div class="grid">
+    <button class="sub" onclick="openSub('math')"><div class="ico" style="background:var(--math)">🔢</div><div style="flex:1"><b>Toán</b><span>Cộng, trừ trong phạm vi 10</span><div class="bar"><i style="width:60%;background:var(--math)"></i></div></div></button>
+    <button class="sub" onclick="openSub('viet')"><div class="ico" style="background:var(--viet)">📖</div><div style="flex:1"><b>Tiếng Việt</b><span>Chữ cái, vần, ghép từ</span><div class="bar"><i style="width:40%;background:var(--viet)"></i></div></div></button>
+    <button class="sub" onclick="openSub('eng')"><div class="ico" style="background:var(--eng)">🌍</div><div style="flex:1"><b>Tiếng Anh</b><span>Từ vựng: con vật, màu sắc</span><div class="bar"><i style="width:25%;background:var(--eng)"></i></div></div></button>
+  </div>
+
+  <h2>Tuần này của bé</h2>
+  <div class="daily">
+    <div class="day on">T2<em>✓</em></div><div class="day on">T3<em>✓</em></div><div class="day on">T4<em>✓</em></div><div class="day">T5<em>🎯</em></div><div class="day">T6<em>·</em></div><div class="day">T7<em>·</em></div><div class="day">CN<em>·</em></div>
+  </div>
+</div>
+
+<nav><a class="on" href="#home"><span>🏠</span>Trang chủ</a><a href="#home" onclick="openSub('math');return false"><span>📚</span>Bài học</a><a href="#home" onclick="return false"><span>🏆</span>Phần thưởng</a><a href="#home" onclick="return false"><span>👨‍👩‍👧</span>Phụ huynh</a></nav>
+
+<div class="sheet" id="sheet"><div class="in">
+  <button class="back" onclick="closeSub()">← Quay lại</button>
+  <div class="prog"><i id="pg"></i></div>
+  <div id="stage"></div>
+</div></div>
+
+<script>
+var DATA={
+ math:{c:"#4F8CFF",q:[
+  {big:"🍎🍎🍎 + 🍎🍎",t:"3 + 2 = ?",o:["4","5","6","7"],a:"5"},
+  {big:"🐥🐥🐥🐥🐥 − 🐥🐥",t:"5 − 2 = ?",o:["2","3","4","1"],a:"3"},
+  {big:"⭐⭐⭐⭐ + ⭐⭐⭐",t:"4 + 3 = ?",o:["6","8","7","5"],a:"7"}]},
+ viet:{c:"#FF7A59",q:[
+  {big:"🐱",t:"Ghép vần: m + èo = ?",o:["mèo","mẹo","méo","meo"],a:"mèo"},
+  {big:"🌙",t:"Chữ cái đầu của từ trăng là gì?",o:["ch","tr","th","t"],a:"tr"},
+  {big:"🏠",t:"Chọn từ đúng:",o:["nhà","nha","nhả","nhạ"],a:"nhà"}]},
+ eng:{c:"#25B58A",q:[
+  {big:"🐶",t:"What is this?",o:["cat","dog","bird","fish"],a:"dog"},
+  {big:"🔴",t:"Which color?",o:["blue","green","red","pink"],a:"red"},
+  {big:"🍌",t:"What is this?",o:["apple","banana","grape","milk"],a:"banana"}]}
+};
+var cur=null,i=0,got=0,locked=false;
+function $(x){return document.getElementById(x)}
+function openSub(k){cur=k;i=0;got=0;$("sheet").classList.add("open");$("pg").style.background=DATA[k].c;show()}
+function closeSub(){$("sheet").classList.remove("open")}
+function show(){
+  var d=DATA[cur],q=d.q[i];locked=false;
+  $("pg").style.width=(i/d.q.length*100)+"%";
+  if(!q){
+    var s=parseInt($("st").textContent,10)+got;$("st").textContent=s;
+    $("pg").style.width="100%";
+    $("stage").innerHTML='<div class="done"><div class="big">🎉</div><h2>Giỏi lắm!</h2><p>Bé đúng '+got+'/'+d.q.length+' câu<br>và nhận '+got+' ⭐</p><button class="btn" onclick="closeSub()">Về trang chủ</button></div>';
+    return;
+  }
+  var h='<div class="q"><div class="big">'+q.big+'</div><p>'+q.t+'</p></div><div class="opts">';
+  q.o.forEach(function(o){h+='<button class="opt" onclick="pick(this,\''+o+'\')">'+o+'</button>'});
+  h+='</div><div class="msg" id="msg"></div>';
+  $("stage").innerHTML=h;
+}
+function pick(b,v){
+  if(locked)return;locked=true;
+  var q=DATA[cur].q[i],ok=v===q.a;
+  b.classList.add(ok?"ok":"bad");
+  if(ok){got++;$("msg").textContent="Đúng rồi! 🌟"}
+  else{$("msg").textContent="Gần đúng rồi, thử lại lần sau nhé 💪";
+    document.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.a)x.classList.add("ok")})}
+  setTimeout(function(){i++;show()},1100);
+}
+</script>
+</body>
+</html>
