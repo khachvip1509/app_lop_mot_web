@@ -2,8 +2,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const topics = window.SUBJECT_BANK || {};
   const subject = document.body.dataset.subject || 'vi';
   const topicColor = document.body.dataset.color || '#6c5ce7';
+  const SEEN_KEY = `hocvui_seen_q_${subject}`;
 
   let selected = 'all';
+  let examMode = false;
   let session = [];
   let idx = 0;
   let score = 0;
@@ -17,23 +19,79 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const $ = s => document.querySelector(s);
   const grid = $('#topicGrid');
-  const all = () =>
-    Object.values(topics).flatMap(t => (t.questions || []).map(q => ({ ...q, topic: t.name })));
-  const total = all().length;
 
-  if ($('#questionTotal')) $('#questionTotal').textContent = total;
+  function qSig(q) {
+    const baseText = String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const ansText = String(q.answer ?? q.ok ?? (Array.isArray(q.a) ? q.a[q.ok] : '') ?? '').toLowerCase().trim();
+    return `${q.type || 'choice'}::${baseText}::${ansText}`;
+  }
+
+  function getSeenSet() {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function markSeen(items) {
+    try {
+      const set = getSeenSet();
+      items.forEach(q => set.add(qSig(q)));
+      const arr = [...set].slice(-4000);
+      sessionStorage.setItem(SEEN_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function dedupePool(list) {
+    const map = new Map();
+    list.forEach(item => {
+      const key = qSig(item);
+      if (!map.has(key)) map.set(key, item);
+    });
+    return [...map.values()];
+  }
+
+  const all = () => {
+    const raw = Object.values(topics).flatMap(t =>
+      (t.questions || []).map(q => ({ ...q, topic: t.name }))
+    );
+    return dedupePool(raw);
+  };
+
+  const total = all().length;
+  if ($('#questionTotal')) $('#questionTotal').textContent = total.toLocaleString('vi-VN');
   if ($('#bankSummary')) {
-    $('#bankSummary').textContent = `${total} câu hỏi · ${Object.keys(topics).length} chủ đề · có bài nghe, điền chữ và kéo thả`;
+    $('#bankSummary').textContent = `${total.toLocaleString('vi-VN')} câu hỏi không trùng lặp · ${Object.keys(topics).length} chủ đề · đầy đủ dạng bài & đề kiểm tra`;
+  }
+
+  // Thêm nút Đề kiểm tra tổng hợp nếu chưa có trong khu vực cài đặt
+  const settingsBox = $('.practice-settings');
+  if (settingsBox && !$('#startExamBtn')) {
+    const examBtn = document.createElement('button');
+    examBtn.type = 'button';
+    examBtn.id = 'startExamBtn';
+    examBtn.className = 'btn yellow';
+    examBtn.style.marginTop = '10px';
+    examBtn.textContent = '📝 Thi đề kiểm tra tổng hợp';
+    const startBtn = $('#startPractice');
+    if (startBtn) {
+      startBtn.insertAdjacentElement('afterend', examBtn);
+    } else {
+      settingsBox.appendChild(examBtn);
+    }
+    examBtn.addEventListener('click', () => launchSession(true));
   }
 
   if (grid) {
     grid.innerHTML =
-      `<button type="button" class="topic-tile active" data-topic="all" style="--topic:#6c5ce7"><span>🌈</span><h3>Tổng hợp</h3><p>Trộn câu hỏi từ mọi chủ đề</p><b>${total} câu</b></button>` +
+      `<button type="button" class="topic-tile active" data-topic="all" style="--topic:#6c5ce7"><span>🌈</span><h3>Tổng hợp</h3><p>Trộn câu hỏi không trùng từ mọi chủ đề</p><b>${total.toLocaleString('vi-VN')} câu</b></button>` +
       Object.entries(topics)
-        .map(
-          ([k, t]) =>
-            `<button type="button" class="topic-tile" data-topic="${k}" style="--topic:${topicColor}"><span>${t.icon || '📘'}</span><h3>${t.name}</h3><p>${t.desc || ''}</p><b>${(t.questions || []).length} câu</b></button>`
-        )
+        .map(([k, t]) => {
+          const cnt = dedupePool(t.questions || []).length;
+          return `<button type="button" class="topic-tile" data-topic="${k}" style="--topic:${topicColor}"><span>${t.icon || '📘'}</span><h3>${t.name}</h3><p>${t.desc || ''}</p><b>${cnt.toLocaleString('vi-VN')} câu</b></button>`;
+        })
         .join('');
 
     grid.querySelectorAll('button').forEach(b => {
@@ -58,7 +116,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function normalize(s = '') {
-    return String(s).toLowerCase().trim().replace(/[.,!?]/g, '').replace(/\s+/g, ' ');
+    return String(s)
+      .toLowerCase()
+      .trim()
+      .replace(/[.,!?;:"]/g, '')
+      .replace(/\s+/g, ' ');
   }
 
   function speak(text, lang) {
@@ -92,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function startTimer() {
     clearInterval(timer);
-    remaining = +($('#timeLimit')?.value || 0);
+    remaining = examMode ? 900 : +($('#timeLimit')?.value || 0);
     updateTimer();
     if (remaining > 0) {
       timer = setInterval(() => {
@@ -116,18 +178,43 @@ document.addEventListener('DOMContentLoaded', () => {
     e.classList.toggle('timer-danger', remaining > 0 && remaining <= 60);
   }
 
+  function pickNonDuplicatePool(rawPool, needed) {
+    const uniquePool = dedupePool(rawPool);
+    const seen = getSeenSet();
+    let fresh = uniquePool.filter(q => !seen.has(qSig(q)));
+    if (fresh.length < needed) {
+      sessionStorage.removeItem(SEEN_KEY);
+      fresh = [...uniquePool];
+    }
+    if ($('#shuffleQuestions')?.checked || examMode) shuffle(fresh);
+    return fresh.slice(0, Math.min(needed, fresh.length));
+  }
+
   function build() {
-    let pool =
-      selected === 'all'
+    const reqCount = examMode ? 20 : +($('#questionCount')?.value || 10);
+    const rawPool = examMode
+      ? all()
+      : selected === 'all'
         ? all()
         : (topics[selected]?.questions || []).map(q => ({ ...q, topic: topics[selected]?.name || selected }));
 
-    if ($('#shuffleQuestions')?.checked) shuffle(pool);
-    const reqCount = +($('#questionCount')?.value || 10);
-    const count = Math.min(Math.max(1, reqCount), pool.length);
+    const chosenList = pickNonDuplicatePool(rawPool, Math.max(1, reqCount));
+    markSeen(chosenList);
 
-    session = pool.slice(0, count).map(q => {
-      if (q.a) {
+    session = chosenList.map(q => {
+      if (q.type === 'truefalse') {
+        const pairs = [
+          { text: 'Đúng', correct: Boolean(q.answer) === true },
+          { text: 'Sai', correct: Boolean(q.answer) === false }
+        ];
+        return { ...q, pairs };
+      }
+      if (q.type === 'compare') {
+        const opts = ['<', '>', '='];
+        const pairs = opts.map(sym => ({ text: sym, correct: sym === String(q.answer).trim() }));
+        return { ...q, pairs };
+      }
+      if (Array.isArray(q.a)) {
         const pairs = q.a.map((text, i) => ({ text, correct: i === q.ok }));
         if ($('#shuffleAnswers')?.checked) shuffle(pairs);
         return { ...q, pairs };
@@ -149,7 +236,8 @@ document.addEventListener('DOMContentLoaded', () => {
     answered = answers[idx] !== null;
     visited[idx] = true;
     renderNavigator();
-    if ($('#sessionTopic')) $('#sessionTopic').textContent = q.topic || '';
+    const prefix = examMode ? '[Đề kiểm tra] ' : '';
+    if ($('#sessionTopic')) $('#sessionTopic').textContent = `${prefix}${q.topic || ''}`;
     if ($('#sessionCount')) $('#sessionCount').textContent = `Câu ${idx + 1}/${session.length}`;
     if ($('#bankCount')) $('#bankCount').textContent = `Câu ${idx + 1}/${session.length}`;
     if ($('#sessionBar')) $('#sessionBar').style.setProperty('--p', ((idx + 1) / session.length) * 100 + '%');
@@ -193,12 +281,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function remember(correct, value) {
     const q = session[idx];
+    const fallbackCorrect =
+      q.type === 'truefalse'
+        ? (q.answer ? 'Đúng' : 'Sai')
+        : (q.pairs?.find(x => x.correct)?.text || q.answer || '');
     answers[idx] = {
       correct,
       value,
       question: q.q,
       chosen: q._chosen || '',
-      correctDisplay: q._correctDisplay || (q.pairs?.find(x => x.correct)?.text || q.answer || '')
+      correctDisplay: q._correctDisplay || fallbackCorrect
     };
     renderNavigator();
   }
@@ -223,8 +315,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const o = $('#bankOptions');
     if (!o) return;
 
-    if (q.type === 'input' || q.type === 'dictation') {
-      o.innerHTML = `${q.type === 'dictation' ? '<button type="button" class="audio-button" id="playAudio">🔊 Nghe câu</button>' : ''}<div class="input-answer"><input id="textAnswer" autocomplete="off" placeholder="${q.type === 'input' ? 'Điền chữ còn thiếu' : 'Gõ lại câu bé vừa nghe'}"><button type="button" class="btn" id="checkText">Kiểm tra</button></div>`;
+    if (q.type === 'input' || q.type === 'dictation' || q.type === 'fill') {
+      const ph =
+        q.type === 'dictation'
+          ? 'Gõ lại câu bé vừa nghe'
+          : q.type === 'fill'
+            ? 'Nhập kết quả hoặc từ/số còn thiếu'
+            : 'Điền chữ còn thiếu';
+      o.innerHTML = `${q.type === 'dictation' ? '<button type="button" class="audio-button" id="playAudio">🔊 Nghe câu</button>' : ''}<div class="input-answer"><input id="textAnswer" autocomplete="off" placeholder="${ph}"><button type="button" class="btn" id="checkText">Kiểm tra</button></div>`;
       if (q.type === 'dictation') $('#playAudio').onclick = () => speak(q.speak, 'vi-VN');
       $('#checkText').onclick = () => judgeText(q);
       $('#textAnswer').onkeydown = e => {
@@ -273,12 +371,14 @@ document.addEventListener('DOMContentLoaded', () => {
     sound(ok);
     if (ok) {
       score += 10;
-      const s = state();
-      s.stars += 10;
-      if (s.scores && subject in s.scores) s.scores[subject] = Math.min(100, s.scores[subject] + 2);
-      save(s);
-      updateUI();
-      confetti();
+      const s = typeof state === 'function' ? state() : null;
+      if (s) {
+        s.stars = (s.stars || 0) + 10;
+        if (s.scores && subject in s.scores) s.scores[subject] = Math.min(100, s.scores[subject] + 2);
+        if (typeof save === 'function') save(s);
+      }
+      if (typeof updateUI === 'function') updateUI();
+      if (typeof confetti === 'function') confetti();
       if ($('#bankFeedback')) $('#bankFeedback').textContent = '🎉 Chính xác! +10 sao';
     } else {
       wrongItems.push(q);
@@ -320,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const raw = input ? input.value : '';
     const v = normalize(raw);
     const correct = normalize(q.answer);
-    const ok = v === correct;
+    const ok = Boolean(v) && v === correct;
     q._chosen = raw;
     q._correctDisplay = q.displayAnswer || q.speak || q.answer;
     if (input) {
@@ -500,15 +600,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     if (typeof recordAttempt === 'function') {
-      recordAttempt(
-        subject,
-        selected === 'all' ? 'Tổng hợp' : (topics[selected]?.name || selected),
-        session.length,
-        rightCount,
-        duration,
-        wrongItems,
-        snapshots
-      );
+      const topicLabel = examMode
+        ? 'Đề kiểm tra tổng hợp'
+        : (selected === 'all' ? 'Tổng hợp' : (topics[selected]?.name || selected));
+      recordAttempt(subject, topicLabel, session.length, rightCount, duration, wrongItems, snapshots);
     }
 
     r.innerHTML = `<span class="result-emoji">${timeout ? '⏰' : pct >= 80 ? '🏆' : pct >= 60 ? '🌟' : '💪'}</span><h2>${timeout ? 'Hết thời gian!' : 'Hoàn thành!'}</h2><p>Bé đúng <b>${rightCount}/${session.length}</b> câu, đạt <b>${pct}%</b> trong <b>${Math.floor(duration / 60)} phút ${duration % 60} giây</b>.</p><div class="attempt-review"><h3>Kiểm tra lại bài làm</h3>${session
@@ -529,13 +624,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  $('#startPractice')?.addEventListener('click', () => {
+  function launchSession(isExam = false) {
+    examMode = isExam;
     if ($('#quizSection')) $('#quizSection').hidden = false;
     if ($('#resultCard')) $('#resultCard').hidden = true;
     if ($('#subjectQuiz')) $('#subjectQuiz').hidden = false;
     build();
     $('#quizSection')?.scrollIntoView({ behavior: 'smooth' });
-  });
+  }
+
+  $('#startPractice')?.addEventListener('click', () => launchSession(false));
 
   $('#nextQuestion')?.addEventListener('click', () => {
     if (idx < session.length - 1) {
