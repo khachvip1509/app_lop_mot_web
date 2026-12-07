@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Câu đố tuổi thơ vui nhộn, chia theo độ khó từ lớp 1 đến lớp 9.">
+    <title>Câu đố tuổi thơ | Học Vui Lớp 1</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container nav">
+            <a class="logo" href="../index.html"><b>★</b>Học Vui Lớp 1</a>
+            <nav class="links" aria-label="Điều hướng chính">
+                <a href="../index.html">Trang chủ</a>
+                <a href="math.html">Toán</a>
+                <a href="vietnamese.html">Tiếng Việt</a>
+                <a href="english.html">Tiếng Anh</a>
+                <a href="iq.html">IQ</a>
+                <a class="active" href="riddles.html">Câu đố</a>
+                <a href="entertainment.html">Giải trí</a>
+                <a href="achievements.html">Thành tích</a>
+                <a href="parent.html">Góc phụ huynh</a>
+            </nav>
+            <div class="profile-pill">⭐ <span data-stars>120</span></div>
+            <button class="menu" type="button" aria-label="Mở menu">☰</button>
+        </div>
+    </header>
+    <main>
+        <section class="page-hero subject-bank-hero" style="--accent:#f29542">
+            <div class="container">
+                <span class="badge">🧩 GÓC CÂU ĐỐ TUỔI THƠ</span>
+                <h1>Đố vui qua từng lớp</h1>
+                <p>Chọn lớp và chủ đề để khám phá các câu đố riêng biệt. Hãy tự đoán trước khi mở đáp án nhé!</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="riddle-levels" role="group" aria-label="Chọn lớp">
+                    <button class="riddle-level active" type="button" data-grade="1" aria-pressed="true">Lớp 1</button>
+                    <button class="riddle-level" type="button" data-grade="2" aria-pressed="false">Lớp 2</button>
+                    <button class="riddle-level" type="button" data-grade="3" aria-pressed="false">Lớp 3</button>
+                    <button class="riddle-level" type="button" data-grade="4" aria-pressed="false">Lớp 4</button>
+                    <button class="riddle-level" type="button" data-grade="5" aria-pressed="false">Lớp 5</button>
+                    <button class="riddle-level" type="button" data-grade="6" aria-pressed="false">Lớp 6</button>
+                    <button class="riddle-level" type="button" data-grade="7" aria-pressed="false">Lớp 7</button>
+                    <button class="riddle-level" type="button" data-grade="8" aria-pressed="false">Lớp 8</button>
+                    <button class="riddle-level" type="button" data-grade="9" aria-pressed="false">Lớp 9</button>
+                </div>
+                <div class="riddle-topics" id="riddleTopics" role="group" aria-label="Chọn chủ đề câu đố">
+                    <button class="riddle-topic active" type="button" data-topic="animals" aria-pressed="true">
+                        <span>🐾</span><span><b>Con vật</b><small>Đặc điểm và tiếng kêu</small></span>
+                    </button>
+                    <button class="riddle-topic" type="button" data-topic="folk" aria-pressed="false">
+                        <span>🎋</span><span><b>Dân gian</b><small>Câu đố vần vui</small></span>
+                    </button>
+                    <button class="riddle-topic" type="button" data-topic="nature" aria-pressed="false">
+                        <span>🌦️</span><span><b>Thiên nhiên</b><small>Trời đất và cây cỏ</small></span>
+                    </button>
+                    <button class="riddle-topic" type="button" data-topic="objects" aria-pressed="false">
+                        <span>🧸</span><span><b>Đồ vật</b><small>Đồ dùng quanh ta</small></span>
+                    </button>
+                    <button class="riddle-topic" type="button" data-topic="tricks" aria-pressed="false">
+                        <span>😄</span><span><b>Mẹo vui</b><small>Đọc kỹ rồi đoán</small></span>
+                    </button>
+                    <button class="riddle-topic" type="button" data-topic="logic" aria-pressed="false">
+                        <span>💡</span><span><b>Logic</b><small>Quy luật và suy luận</small></span>
+                    </button>
+                </div>
+                <section class="riddle-panel" aria-live="polite" aria-labelledby="riddleGradeTitle">
+                    <div class="riddle-panel-head">
+                        <div>
+                            <h2 id="riddleGradeTitle">Câu đố lớp 1</h2>
+                            <p id="riddleGradeDescription"></p>
+                        </div>
+                        <span class="riddle-count" id="riddleCount"></span>
+                    </div>
+                    <div class="riddle-search">
+                        <label for="riddleSearch">Tìm câu hỏi trong lớp và chủ đề đang chọn</label>
+                        <input id="riddleSearch" type="search" placeholder="Nhập từ khóa, ví dụ: con mèo" autocomplete="off">
+                    </div>
+                    <p class="riddle-range" id="riddleRange" aria-live="polite"></p>
+                    <div class="riddle-list" id="riddleList"></div>
+                    <nav class="riddle-pagination" aria-label="Điều hướng câu đố">
+                        <button class="riddle-page-btn" id="previousRiddles" type="button">← Trước</button>
+                        <span id="riddlePage"></span>
+                        <button class="riddle-page-btn" id="nextRiddles" type="button">Tiếp →</button>
+                    </nav>
+                </section>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div>
+                <a class="logo" href="../index.html"><b>★</b>Học Vui Lớp 1</a>
+                <p>Mỗi ngày một bài học vui, giúp bé tự tin vào lớp 1.</p>
+            </div>
+            <div>
+                <b>Môn học</b>
+                <a href="math.html">Toán</a>
+                <a href="vietnamese.html">Tiếng Việt</a>
+                <a href="english.html">Tiếng Anh</a>
+                <a href="iq.html">IQ</a>
+            </div>
+            <div>
+                <b>Khám phá</b>
+                <a href="riddles.html">Câu đố tuổi thơ</a>
+                <a href="entertainment.html">Giải trí</a>
+                <a href="achievements.html">Thành tích</a>
+                <a href="parent.html">Góc phụ huynh</a>
+            </div>
+        </div>
+    </footer>
+    <script src="../js/app.js"></script>
+    <script src="../js/riddles.js"></script>
+</body>
+
+</html>

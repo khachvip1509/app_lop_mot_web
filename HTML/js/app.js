@@ -30,6 +30,23 @@ function confetti() {
 
 document.addEventListener('DOMContentLoaded', updateUI);
 
+document.addEventListener('DOMContentLoaded', () => {
+  const menu = document.querySelector('.menu');
+  const links = document.querySelector('.links');
+  if (!menu || !links) return;
+
+  menu.setAttribute('aria-expanded', 'false');
+  menu.addEventListener('click', () => {
+    const expanded = links.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(expanded));
+  });
+  links.addEventListener('click', event => {
+    if (!event.target.closest('a')) return;
+    links.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+  });
+});
+
 window.learningData = () => {
   const d = JSON.parse(
     localStorage.getItem('hocvui_learning') ||
