@@ -359,22 +359,22 @@ button, input, select {
 
 /* ================= TOPIC CARDS ================= */
 .topic-section {
-  padding-top: 52px;
+  padding-top: 36px;
 }
 
 .topic-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .topic-tile {
   text-align: left;
   position: relative;
-  min-height: 172px;
-  padding: 22px;
-  border: 2.5px solid var(--line);
-  border-radius: 22px;
+  min-height: 132px;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
   background: #fff;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
@@ -396,11 +396,11 @@ button, input, select {
 .topic-tile > span {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
   background: color-mix(in srgb, var(--topic, var(--purple)) 14%, white);
-  font-size: 28px;
+  font-size: 23px;
   transition: transform 0.2s ease;
 }
 
@@ -409,8 +409,10 @@ button, input, select {
 }
 
 .topic-tile h3 {
-  margin: 13px 0 5px;
-  font-size: 18px;
+  margin: 9px 0 4px;
+  padding-right: 4px;
+  font-size: 16px;
+  line-height: 1.25;
   font-weight: 900;
   color: var(--ink);
 }
@@ -418,19 +420,23 @@ button, input, select {
 .topic-tile p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .topic-tile b {
   position: absolute;
-  right: 16px;
-  top: 16px;
-  padding: 5px 10px;
+  right: 10px;
+  top: 10px;
+  padding: 4px 8px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--topic, var(--purple)) 12%, #f4f5fa);
   color: var(--topic, var(--purple));
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: 900;
 }
 
@@ -2566,9 +2572,11 @@ button, input, select {
   }
   .home-subjects,
   .games-grid,
-  .topic-grid,
   .template-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .riddle-levels {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2589,7 +2597,6 @@ button, input, select {
 }
 
 @media (max-width: 580px) {
-  .topic-grid,
   .home-subjects,
   .games-grid,
   .template-grid,
@@ -2600,6 +2607,34 @@ button, input, select {
   .summary-grid,
   .achievement-badges {
     grid-template-columns: 1fr;
+  }
+  .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .topic-tile {
+    min-height: 96px;
+    padding: 12px;
+    border-radius: 15px;
+  }
+  .topic-tile > span {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 20px;
+  }
+  .topic-tile h3 {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .topic-tile p {
+    display: none;
+  }
+  .topic-tile b {
+    right: 7px;
+    top: 7px;
+    padding: 3px 6px;
+    font-size: 9px;
   }
   .riddle-levels {
     grid-template-columns: repeat(3, minmax(0, 1fr));
