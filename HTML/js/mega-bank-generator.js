@@ -162,7 +162,25 @@
       return { type: 'fill', q: `[Mẫu #${n}] Kim phút chỉ 12, kim giờ chỉ ${hour}. Đồng hồ chỉ mấy giờ? (chỉ ghi số)`, answer: String(hour), ex: `Đồng hồ chỉ ${hour} giờ đúng.` };
     }
 
-    // word & matching & các mục Toán khác
+    if (topicKey === 'matching') {
+      const base = ((n - 1) % 84) + 1;
+      const group = Math.floor((n - 1) / 84);
+      const offset = group + 1;
+      const pairs = [
+        [`${base} + ${offset}`, String(base + offset)],
+        [`${base} + ${offset + 1}`, String(base + offset + 1)],
+        [`${base + offset + 5} - 2`, String(base + offset + 3)],
+        [`${base + offset + 6} - 2`, String(base + offset + 4)]
+      ];
+      return {
+        type: 'match',
+        q: `Nối phép tính với kết quả đúng (nhóm ${group + 1}): ${pairs.map(pair => pair[0]).join(', ')}`,
+        pairs,
+        ex: pairs.map(([expression, result]) => `${expression} = ${result}`).join('; ') + '.'
+      };
+    }
+
+    // Word problems and other math topics
     const x = (n % 15) + 1;
     const y = (n % 10) + 1;
     if (n % 3 === 0) {

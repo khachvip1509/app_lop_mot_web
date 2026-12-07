@@ -367,8 +367,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .join('')}</div><div class="drop-zone" id="sentenceZone">Thả từ vào đây</div><button type="button" class="btn" id="checkOrder">Kiểm tra</button>`;
       setupOrder(q);
     } else if (q.type === 'match') {
-      o.innerHTML = `<p class="drag-help">Chọn một thẻ bên trái rồi chọn nghĩa/hình bên phải</p><div class="match-board"><div>${(q.pairs || [])
-        .map((p, i) => `<button type="button" class="match-left" data-key="${i}">${p[0]}</button>`)
+      o.innerHTML = `<p class="drag-help">Kéo thẻ bên trái sang đáp án bên phải, hoặc chọn lần lượt hai thẻ</p><div class="match-board"><div>${(q.pairs || [])
+        .map((p, i) => `<button type="button" draggable="true" class="match-left" data-key="${i}">${p[0]}</button>`)
         .join('')}</div><div>${shuffle((q.pairs || []).map((p, i) => ({ v: p[1], key: i })))
         .map(x => `<button type="button" class="match-right" data-key="${x.key}">${x.v}</button>`)
         .join('')}</div></div><button type="button" class="btn" id="checkMatch">Kiểm tra</button>`;
@@ -543,11 +543,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const x2 = b.left - br.left;
         const y2 = b.top + b.height / 2 - br.top;
         const mid = (x1 + x2) / 2;
+        const lineClass = checked
+          ? (isMatchCorrect(l, r) ? 'result-correct' : 'result-wrong')
+          : 'pending-line';
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`);
-        path.setAttribute('class', `match-line ${checked ? (l === r ? 'result-correct' : 'result-wrong') : 'pending-line'}`);
+        path.setAttribute('class', `match-line ${lineClass}`);
         svg.appendChild(path);
       });
+    }
+
+    function isMatchCorrect(leftKey, rightKey) {
+      const expected = q.pairs[Number(leftKey)]?.[1];
+      const selected = q.pairs[Number(rightKey)]?.[1];
+      if (typeof expected !== 'string' || typeof selected !== 'string') return false;
+      return expected.trim().replace(/\s+/g, ' ') === selected.trim().replace(/\s+/g, ' ');
+    }
+
+    function connect(leftKey, rightKey) {
+      if (checked || leftKey === null || leftKey === '' || !q.pairs[Number(leftKey)] || !q.pairs[Number(rightKey)]) return;
+      Object.keys(matches).forEach(key => {
+        if (matches[key] === rightKey) delete matches[key];
+      });
+      matches[leftKey] = rightKey;
+      board.querySelectorAll('.match-left,.match-right').forEach(button => button.classList.remove('paired'));
+      board.querySelectorAll('.match-left').forEach(button => button.classList.remove('picked'));
+      Object.entries(matches).forEach(([matchLeft, matchRight]) => {
+        board.querySelector(`.match-left[data-key="${matchLeft}"]`)?.classList.add('paired');
+        board.querySelector(`.match-right[data-key="${matchRight}"]`)?.classList.add('paired');
+      });
+      left = null;
+      draw();
     }
 
     board.querySelectorAll('.match-left').forEach(b => {
@@ -557,22 +583,24 @@ document.addEventListener('DOMContentLoaded', () => {
         b.classList.add('picked');
         left = b.dataset.key;
       };
+      b.ondragstart = event => {
+        if (checked) {
+          event.preventDefault();
+          return;
+        }
+        event.dataTransfer.setData('text/plain', b.dataset.key);
+      };
     });
 
     board.querySelectorAll('.match-right').forEach(b => {
+      b.ondragover = event => event.preventDefault();
+      b.ondrop = event => {
+        event.preventDefault();
+        connect(event.dataTransfer.getData('text/plain'), b.dataset.key);
+      };
       b.onclick = () => {
         if (checked || left === null) return;
-        Object.keys(matches).forEach(k => {
-          if (matches[k] === b.dataset.key) delete matches[k];
-        });
-        matches[left] = b.dataset.key;
-        board.querySelectorAll('.match-left,.match-right').forEach(x => x.classList.remove('paired'));
-        Object.entries(matches).forEach(([l, r]) => {
-          board.querySelector(`.match-left[data-key="${l}"]`)?.classList.add('paired');
-          board.querySelector(`.match-right[data-key="${r}"]`)?.classList.add('paired');
-        });
-        left = null;
-        draw();
+        connect(left, b.dataset.key);
       };
     });
 
@@ -593,7 +621,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .map(([l, r]) => `${q.pairs[l][0]} → ${q.pairs[r][1]}`)
         .join('; ');
       q._correctDisplay = q.pairs.map(x => `${x[0]} → ${x[1]}`).join('; ');
-      done(q, q.pairs.every((_, i) => matches[i] === String(i)));
+      const allPairsCorrect = q.pairs.every((_, i) => isMatchCorrect(i, matches[i]));
+      done(q, allPairsCorrect);
     };
   }
 
