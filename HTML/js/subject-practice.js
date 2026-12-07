@@ -223,24 +223,31 @@ document.addEventListener('DOMContentLoaded', () => {
     markSeen(chosenList);
 
     session = chosenList.map(q => {
-      if (q.type === 'truefalse') {
+      const question = { ...q };
+      if (question.practiceFormat) {
+        Object.assign(question, question.practiceFormat);
+        delete question.practiceFormat;
+        delete question.a;
+        delete question.ok;
+      }
+      if (question.type === 'truefalse') {
         const pairs = [
-          { text: 'Đúng', correct: Boolean(q.answer) === true },
-          { text: 'Sai', correct: Boolean(q.answer) === false }
+          { text: 'Đúng', correct: Boolean(question.answer) === true },
+          { text: 'Sai', correct: Boolean(question.answer) === false }
         ];
-        return { ...q, pairs };
+        return { ...question, pairs };
       }
-      if (q.type === 'compare') {
+      if (question.type === 'compare') {
         const opts = ['<', '>', '='];
-        const pairs = opts.map(sym => ({ text: sym, correct: sym === String(q.answer).trim() }));
-        return { ...q, pairs };
+        const pairs = opts.map(sym => ({ text: sym, correct: sym === String(question.answer).trim() }));
+        return { ...question, pairs };
       }
-      if (Array.isArray(q.a)) {
-        const pairs = q.a.map((text, i) => ({ text, correct: i === q.ok }));
+      if (Array.isArray(question.a)) {
+        const pairs = question.a.map((text, i) => ({ text, correct: i === question.ok }));
         if ($('#shuffleAnswers')?.checked) shuffle(pairs);
-        return { ...q, pairs };
+        return { ...question, pairs };
       }
-      return { ...q };
+      return question;
     });
 
     idx = 0;
