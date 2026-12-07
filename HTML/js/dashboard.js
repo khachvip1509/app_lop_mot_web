@@ -97,8 +97,66 @@ function renderAchievements() {
   const rate = allQ ? Math.round((allC / allQ) * 100) : 0;
   const time = h.reduce((n, x) => n + x.duration, 0);
   const best = h.length ? Math.max(...h.map(x => x.score)) : 0;
+  const studiedSubjects = new Set(h.map(x => x.subject).filter(subject =>
+    Object.prototype.hasOwnProperty.call(labels, subject)
+  ));
+  const journeySteps = [
+    { icon: '📚', title: 'Bắt đầu ôn tập', description: 'Hoàn thành một bài ôn bất kỳ.', value: h.length ? 1 : 0, goal: 1 },
+    { icon: '🧭', title: 'Khám phá đủ 4 môn', description: 'Thử sức Toán, Tiếng Việt, Tiếng Anh và IQ.', value: studiedSubjects.size, goal: 4 },
+    { icon: '🚀', title: `Chạm Level ${level + 1}`, description: `Tích lũy ${level * 150} sao để lên cấp tiếp theo.`, value: xp % 150, goal: 150 }
+  ];
+  const nextJourneyStep = journeySteps.findIndex(step => step.value < step.goal);
+  const rewards = [
+    { icon: '📚', title: 'Bắt đầu hành trình', requirement: 'Hoàn thành bài ôn đầu tiên', unlocked: h.length > 0 },
+    { icon: '🧭', title: 'Nhà khám phá', requirement: 'Học thử cả 4 môn', unlocked: studiedSubjects.size === 4 },
+    { icon: '⭐', title: 'Chinh phục Level 2', requirement: 'Tích lũy 150 sao', unlocked: xp >= 150 },
+    { icon: '🏅', title: 'Siêu sao học tập', requirement: 'Tích lũy 300 sao', unlocked: xp >= 300 }
+  ];
+  const unlockedRewards = rewards.filter(reward => reward.unlocked).length;
 
-  el.innerHTML = `<div class="achievement-top"><article class="dash-card profile-card"><div class="big-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</div><div><small>HỌC VIÊN</small><h2>${esc(d.profile.name)}</h2><p>Level ${level}</p></div></article><article class="dash-card"><h2>${xp} ⭐</h2><div class="level-progress"><i style="width:${pct}%"></i></div></article></div><div class="summary-grid"><article>⭐<b>${xp}</b><span>Tổng sao</span></article><article>📝<b>${h.length}</b><span>Lần ôn</span></article><article>✅<b>${allC}</b><span>Câu đúng</span></article><article>❌<b>${Object.values(d.wrong).flat().length}</b><span>Câu cần ôn</span></article></div><div class="achievement-rich-grid"><article class="dash-card"><h2>📈 Tổng quan năng lực</h2><div class="achievement-metrics"><div><b>${rate}%</b><span>Độ chính xác</span></div><div><b>${best}%</b><span>Điểm cao nhất</span></div><div><b>${formatTime(time)}</b><span>Thời gian học</span></div><div><b>${allQ}</b><span>Câu đã làm</span></div></div></article><article class="dash-card"><h2>🎯 Cột mốc tiếp theo</h2><p>Còn <b>${Math.max(0, 150 - (xp % 150))} sao</b> để lên level tiếp theo.</p><div class="level-progress"><i style="width:${pct}%"></i></div><a class="btn achievement-link" href="#studyJournal">Xem nhật ký học</a></article></div><div class="dash-card"><h2>📚 Tiến độ theo môn</h2>${Object.keys(labels).map(k => {
+  el.innerHTML = `
+    <div class="achievement-top">
+      <article class="dash-card profile-card">
+        <div class="profile-avatar-wrap">
+          <div class="big-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="${esc(d.profile.name)}">` : '<span aria-hidden="true">👧</span>'}</div>
+          <span class="profile-avatar-spark" aria-hidden="true">✦</span>
+        </div>
+        <div class="profile-info">
+          <small class="profile-eyebrow">HỒ SƠ HỌC VIÊN</small>
+          <h2>${esc(d.profile.name)}</h2>
+          <div class="profile-meta">
+            <span class="profile-class-chip">📚 Học sinh lớp 1</span>
+            <span class="profile-level-chip">🏅 Level ${level}</span>
+          </div>
+        </div>
+      </article>
+      <article class="dash-card level-card">
+        <div class="level-card-heading">
+          <div>
+            <small>TIẾN ĐỘ TÍCH LŨY</small>
+            <h2>${xp}<span>⭐</span></h2>
+          </div>
+          <div class="level-emblem"><small>LEVEL</small><b>${level}</b></div>
+        </div>
+        <div class="level-progress" role="progressbar" aria-label="Tiến độ lên cấp" aria-valuenow="${xp % 150}" aria-valuemin="0" aria-valuemax="150"><i style="width:${pct}%"></i></div>
+        <div class="level-card-footer"><span>${xp % 150}/150 sao</span><b>Còn ${150 - (xp % 150)} sao tới Level ${level + 1}</b></div>
+      </article>
+    </div>
+    <div class="summary-grid"><article>⭐<b>${xp}</b><span>Tổng sao</span></article><article>📝<b>${h.length}</b><span>Lần ôn</span></article><article>✅<b>${allC}</b><span>Câu đúng</span></article><article>❌<b>${Object.values(d.wrong).flat().length}</b><span>Câu cần ôn</span></article></div>
+    <div class="achievement-rich-grid"><article class="dash-card"><h2>📈 Tổng quan năng lực</h2><div class="achievement-metrics"><div><b>${rate}%</b><span>Độ chính xác</span></div><div><b>${best}%</b><span>Điểm cao nhất</span></div><div><b>${formatTime(time)}</b><span>Thời gian học</span></div><div><b>${allQ}</b><span>Câu đã làm</span></div></div></article><article class="dash-card"><h2>🎯 Cột mốc tiếp theo</h2><p>Còn <b>${150 - (xp % 150)} sao</b> để lên Level ${level + 1}.</p><div class="milestone-progress"><div class="level-progress" role="progressbar" aria-label="Tiến độ lên cấp" aria-valuenow="${xp % 150}" aria-valuemin="0" aria-valuemax="150"><i style="width:${pct}%"></i></div><small>${xp % 150}/150 sao</small></div><a class="btn achievement-link" href="#studyJournal">📔 Xem nhật ký học</a></article></div>
+    <div class="achievement-journey-grid"><section class="dash-card"><div class="journey-heading"><div><small>LỘ TRÌNH CỦA BÉ</small><h2>🗺️ Từng bước chinh phục</h2></div><span class="journey-level">Level ${level}</span></div><ol class="journey-steps">${journeySteps.map((step, index) => {
+    const value = Math.min(step.value, step.goal);
+    const complete = value >= step.goal;
+    const status = complete
+      ? 'Hoàn thành'
+      : index === nextJourneyStep
+        ? 'Đang thực hiện'
+        : value > 0
+          ? 'Đã bắt đầu'
+          : 'Sắp tới';
+    const progress = Math.round((value / step.goal) * 100);
+    return `<li class="journey-step ${complete ? 'is-complete' : index === nextJourneyStep ? 'is-active' : 'is-upcoming'}"><span class="journey-step-icon">${complete ? '✓' : step.icon}</span><div class="journey-step-content"><div class="journey-step-title"><h3>${step.title}</h3><span>${status}</span></div><p>${step.description}</p><div class="journey-step-progress"><div class="level-progress" role="progressbar" aria-label="${step.title}" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="${step.goal}"><i style="width:${progress}%"></i></div><small>${value}/${step.goal} ${index === 1 ? 'môn' : index === 2 ? 'sao' : 'bài'}</small></div></div></li>`;
+  }).join('')}</ol></section><section class="dash-card"><div class="journey-heading"><div><small>PHẦN THƯỞNG</small><h2>🎁 Huy hiệu của bé</h2></div><span class="journey-level">${unlockedRewards}/${rewards.length}</span></div><p class="rewards-intro">Huy hiệu ảo sẽ tự mở khóa khi bé hoàn thành các cột mốc học tập.</p><div class="earned-rewards" role="list">${rewards.map(reward => `<article class="earned-reward ${reward.unlocked ? 'is-unlocked' : 'is-locked'}" role="listitem"><span aria-hidden="true">${reward.icon}</span><div><b>${reward.title}</b><small>${reward.unlocked ? 'Đã mở khóa' : reward.requirement}</small></div></article>`).join('')}</div></section></div><div class="dash-card"><h2>📚 Tiến độ theo môn</h2>${Object.keys(labels).map(k => {
     const x = subjectStats(h, k);
     return `<div class="subject-result"><div><b>${labels[k]}</b><span>${x.attempts} lần · ${x.correct}/${x.total} câu</span></div><div class="level-progress"><i style="width:${x.rate}%"></i></div><small>${x.rate}% chính xác</small></div>`;
   }).join('')}</div>`;
@@ -259,3 +317,4 @@ function initializeDashboard() {
 }
 
 document.addEventListener('DOMContentLoaded', initializeDashboard);
+window.addEventListener('hocvui:profile-updated', renderAchievements);

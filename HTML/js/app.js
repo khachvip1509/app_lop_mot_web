@@ -229,10 +229,58 @@ function openProfile() {
   const back = document.createElement('div');
   const box = document.createElement('div');
   back.className = 'modal-backdrop';
+  back.setAttribute('aria-hidden', 'true');
   box.className = 'profile-modal';
-  box.innerHTML = `<button class="modal-close">×</button><h2>👋 Hồ sơ của Bé</h2><div class="avatar-preview">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</div><label>Tên hiển thị<input id="profileName"></label><label class="upload-label">📷 Chọn ảnh đại diện<input type="file" id="avatarFile" accept="image/*"></label><small>Ảnh được lưu trên thiết bị, không tải lên máy chủ.</small><button class="btn" id="saveProfile">Lưu hồ sơ</button>`;
-  box.querySelector('#profileName').value = d.profile.name;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'profileModalTitle');
+  box.innerHTML = `
+    <button class="modal-close" type="button" aria-label="Đóng hồ sơ">×</button>
+    <div class="profile-modal-heading">
+      <span class="profile-modal-icon" aria-hidden="true">👋</span>
+      <div>
+        <small>HỒ SƠ HỌC VIÊN</small>
+        <h2 id="profileModalTitle">Hồ sơ của bé</h2>
+        <p>Để bé có một hồ sơ thật dễ thương nhé!</p>
+      </div>
+    </div>
+    <div class="profile-avatar-section">
+      <div class="avatar-preview" aria-label="Ảnh đại diện xem trước"></div>
+      <label class="profile-upload">
+        <span class="profile-upload-icon" aria-hidden="true">📷</span>
+        <span class="profile-upload-copy"><b>Chọn ảnh đại diện</b><small id="profileUploadStatus">PNG hoặc JPG · tối đa 1.5 MB</small></span>
+        <input type="file" id="avatarFile" accept="image/*">
+      </label>
+    </div>
+    <div class="profile-form-field">
+      <label for="profileName">Tên hiển thị</label>
+      <input id="profileName" type="text" maxlength="40" autocomplete="name" placeholder="Nhập tên của bé">
+      <small>Tên này sẽ xuất hiện trên các trang học tập.</small>
+    </div>
+    <p class="profile-modal-note">🔒 Ảnh chỉ được lưu trên thiết bị của gia đình.</p>
+    <div class="profile-modal-actions">
+      <button class="profile-cancel" id="cancelProfile" type="button">Hủy</button>
+      <button class="btn" id="saveProfile" type="button">💾 Lưu hồ sơ</button>
+    </div>`;
+  const nameInput = box.querySelector('#profileName');
+  nameInput.value = d.profile.name;
   document.body.append(back, box);
+
+  let avatar = d.profile.avatar;
+  const preview = box.querySelector('.avatar-preview');
+  const uploadStatus = box.querySelector('#profileUploadStatus');
+  const renderAvatarPreview = source => {
+    preview.replaceChildren();
+    if (!source) {
+      preview.textContent = '👧';
+      return;
+    }
+    const image = document.createElement('img');
+    image.src = source;
+    image.alt = 'Ảnh đại diện của bé';
+    preview.appendChild(image);
+  };
+  renderAvatarPreview(avatar);
 
   /** Removes the profile editor and its backdrop. */
   const close = () => {
@@ -240,33 +288,54 @@ function openProfile() {
     box.remove();
   };
 
-  back.onclick = close;
+  back.onclick = event => {
+    if (event.target === back) close();
+  };
   box.querySelector('.modal-close').onclick = close;
+  box.querySelector('#cancelProfile').onclick = close;
 
-  let avatar = d.profile.avatar;
   box.querySelector('#avatarFile').onchange = e => {
-    const f = e.target.files[0];
+    const input = e.target;
+    const f = input.files[0];
     if (!f) return;
-    if (f.size > 1500000) {
-      alert('Vui lòng chọn ảnh dưới 1.5 MB');
+    if (!f.type.startsWith('image/')) {
+      uploadStatus.textContent = 'Vui lòng chọn tệp hình ảnh.';
+      input.value = '';
       return;
     }
+    if (f.size > 1500000) {
+      uploadStatus.textContent = 'Ảnh quá lớn. Hãy chọn ảnh dưới 1.5 MB.';
+      input.value = '';
+      return;
+    }
+    uploadStatus.textContent = 'Đang tải ảnh xem trước…';
     const r = new FileReader();
     r.onload = () => {
+      if (typeof r.result !== 'string') {
+        uploadStatus.textContent = 'Không đọc được ảnh. Hãy thử tệp khác.';
+        return;
+      }
       avatar = r.result;
-      box.querySelector('.avatar-preview').innerHTML = `<img src="${avatar}" alt="">`;
+      renderAvatarPreview(avatar);
+      uploadStatus.textContent = f.name;
+    };
+    r.onerror = () => {
+      uploadStatus.textContent = 'Không đọc được ảnh. Hãy thử tệp khác.';
     };
     r.readAsDataURL(f);
   };
 
   box.querySelector('#saveProfile').onclick = () => {
     const latest = learningData();
-    latest.profile.name = box.querySelector('#profileName').value.trim() || 'Bé An';
+    latest.profile.name = nameInput.value.trim() || 'Bé An';
     latest.profile.avatar = avatar;
     saveLearningData(latest);
     close();
     initProfile();
+    window.dispatchEvent(new Event('hocvui:profile-updated'));
   };
+
+  nameInput.focus();
 }
 
 document.addEventListener('DOMContentLoaded', initProfile);
