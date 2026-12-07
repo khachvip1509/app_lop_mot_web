@@ -1,5 +1,21 @@
 (function () {
   const TARGET_ADDED_PER_TOPIC = 1000;
+  const IQ_ADDED_PER_TOPIC = {
+    pattern: 40,
+    odd: 20,
+    classify: 20,
+    space: 24,
+    logic: 30,
+    memory: 40,
+    matching: 16,
+    counting: 60,
+    sequence: 24,
+    analogy: 20,
+    visual: 32,
+    attention: 40,
+    cause: 16,
+    route: 12
+  };
 
   function normKey(q) {
     return `${q.type || 'choice'}::${String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim()}::${String(q.answer ?? q.ok ?? (Array.isArray(q.a) ? q.a[q.ok] : '') ?? '').toLowerCase().trim()}`;
@@ -269,36 +285,296 @@
   }
 
   function genIqQuestion(topicKey, n) {
-    const start = (n % 20) + 1;
-    const step = (n % 5) + 1;
+    const choice = (q, answer, distractors, ex) => ({
+      q,
+      ...makeChoices(answer, distractors),
+      ex
+    });
+
     if (topicKey === 'pattern') {
-      const seq = [start, start + step, start + step * 2, start + step * 3];
-      const nextVal = start + step * 4;
-      if (n % 2 === 0) {
-        return { type: 'fill', q: `[Quy luật #${n}] Số tiếp theo của dãy: ${seq.join(', ')}, ...`, answer: String(nextVal), ex: `Mỗi số tăng thêm ${step}, số tiếp theo là ${nextVal}.` };
+      const mode = (n - 1) % 3;
+      const index = Math.floor((n - 1) / 3);
+      if (mode === 0) {
+        const start = (index % 20) + 1;
+        const step = (Math.floor(index / 20) % 3) + 1;
+        const seq = [start, start + step, start + step * 2, start + step * 3];
+        const answer = start + step * 4;
+        return choice(
+          `Số tiếp theo là số nào: ${seq.join(', ')}, ...`,
+          String(answer),
+          [String(answer + step), String(answer - step), String(answer + 1)],
+          `Mỗi lần tăng ${step}; số tiếp theo là ${answer}.`
+        );
       }
-      const ch = makeChoices(String(nextVal), [String(nextVal + step), String(nextVal - step), String(nextVal + 1)]);
-      return { q: `[Quy luật #${n}] Tiếp theo dãy: ${seq.join(', ')}, ...`, ...ch, ex: `Mỗi bước tăng ${step}, đáp án là ${nextVal}.` };
+      if (mode === 1) {
+        const start = 15 + (index % 6);
+        const step = (Math.floor(index / 6) % 3) + 1;
+        const seq = [start, start - step, start - step * 2, start - step * 3];
+        const answer = start - step * 4;
+        return choice(
+          `Số còn thiếu tiếp theo là số nào: ${seq.join(', ')}, ...`,
+          String(answer),
+          [String(answer + step), String(answer - step), String(answer + 1)],
+          `Mỗi lần giảm ${step}; số tiếp theo là ${answer}.`
+        );
+      }
+      const symbols = ['🔴', '🔵', '🟡', '🟢', '⭐', '🌙'];
+      const first = symbols[index % symbols.length];
+      let second = symbols[(Math.floor(index / symbols.length) + 1) % symbols.length];
+      if (first === second) second = symbols[(symbols.indexOf(second) + 1) % symbols.length];
+      return choice(
+        `Hình tiếp theo là hình nào: ${first} ${second} ${first} ${second} ...`,
+        first,
+        symbols.filter(x => x !== first),
+        `Hai hình luân phiên nhau nên tiếp theo là ${first}.`
+      );
     }
+
+    if (topicKey === 'odd') {
+      const groups = [
+        { name: 'con vật', items: ['mèo', 'chó', 'thỏ', 'gà', 'cá', 'vịt'], odd: ['cái bàn', 'quả táo', 'bút chì'] },
+        { name: 'trái cây', items: ['táo', 'cam', 'chuối', 'nho', 'lê', 'xoài'], odd: ['con mèo', 'cái ghế', 'quyển vở'] },
+        { name: 'đồ dùng học tập', items: ['bút', 'vở', 'thước', 'tẩy', 'sách', 'bút màu'], odd: ['quả chuối', 'con cá', 'cái nồi'] },
+        { name: 'phương tiện giao thông', items: ['xe đạp', 'xe buýt', 'tàu hỏa', 'ô tô', 'máy bay', 'thuyền'], odd: ['bông hoa', 'chiếc tất', 'quyển truyện'] }
+      ];
+      const groupIndex = (n - 1) % groups.length;
+      const group = groups[groupIndex];
+      const offset = Math.floor((n - 1) / groups.length);
+      const common = Array.from({ length: 3 }, (_, i) => group.items[(offset + i * 2) % group.items.length]);
+      const answer = group.odd[Math.floor(offset / group.items.length) % group.odd.length];
+      return choice(
+        `Trong nhóm ${common.join(', ')}, vật nào không cùng nhóm ${group.name}?`,
+        answer,
+        common,
+        `${common.join(', ')} đều thuộc nhóm ${group.name}; ${answer} thì không.`
+      );
+    }
+
+    if (topicKey === 'classify') {
+      const groups = [
+        { name: 'trái cây', items: ['táo', 'cam', 'chuối', 'nho', 'lê', 'xoài'] },
+        { name: 'đồ dùng học tập', items: ['bút', 'vở', 'thước', 'tẩy', 'sách', 'bút màu'] },
+        { name: 'con vật sống dưới nước', items: ['cá', 'tôm', 'cua', 'mực', 'ốc', 'cá heo'] },
+        { name: 'đồ vật dùng trong nhà', items: ['bàn', 'ghế', 'giường', 'tủ', 'đèn', 'quạt'] }
+      ];
+      const index = (n - 1) % groups.length;
+      const group = groups[index];
+      const start = Math.floor((n - 1) / groups.length) % group.items.length;
+      const correct = Array.from({ length: 3 }, (_, i) => group.items[(start + i) % group.items.length]).join(', ');
+      const distractors = groups
+        .filter((_, i) => i !== index)
+        .map(other => Array.from({ length: 3 }, (_, i) => other.items[(start + i) % other.items.length]).join(', '));
+      return choice(`Nhóm nào đều là ${group.name}?`, correct, distractors, `${correct} đều thuộc nhóm ${group.name}.`);
+    }
+
+    if (topicKey === 'space') {
+      const items = ['🐱', '🚲', '🍎', '⚽', '🌼', '🐟', '📚', '🚗', '🧸', '🍌'];
+      const index = n - 1;
+      const first = items[index % items.length];
+      let second = items[(Math.floor(index / items.length) + index * 3 + 1) % items.length];
+      let third = items[(Math.floor(index / 3) + index * 7 + 2) % items.length];
+      while (second === first) second = items[(items.indexOf(second) + 1) % items.length];
+      while (third === first || third === second) third = items[(items.indexOf(third) + 1) % items.length];
+      const layouts = [
+        [first, second, third], [second, third, first], [third, first, second],
+        [first, third, second], [third, second, first], [second, first, third]
+      ];
+      const row = layouts[Math.floor(index / items.length) % layouts.length];
+      return choice(
+        `Từ trái sang phải là ${row.join(' - ')}. Hình ở giữa là hình nào?`,
+        row[1],
+        [...row.filter(x => x !== row[1]), '⭐'],
+        `${row[1]} nằm ở giữa hàng.`
+      );
+    }
+
     if (topicKey === 'logic') {
-      const x = (n % 8) + 2;
-      return { type: 'truefalse', q: `[Logic #${n}] Có ${x} quả táo, bớt đi 1 quả thì còn ${x - 1} quả. Đúng hay Sai?`, answer: true, ex: `${x} - 1 = ${x - 1}.` };
+      const names = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Lan'];
+      const index = n - 1;
+      const first = names[index % names.length];
+      let second = names[(Math.floor(index / names.length) + 1) % names.length];
+      let third = names[(Math.floor(index / 3) + 2) % names.length];
+      while (second === first) second = names[(names.indexOf(second) + 1) % names.length];
+      while (third === first || third === second) third = names[(names.indexOf(third) + 1) % names.length];
+      return choice(
+        `${first} cao hơn ${second}. ${second} cao hơn ${third}. Ai thấp nhất?`,
+        third,
+        names.filter(name => name !== third).slice(0, 3),
+        `${first} cao hơn ${second}, còn ${second} cao hơn ${third}; vậy ${third} thấp nhất.`
+      );
     }
+
+    if (topicKey === 'memory') {
+      const icons = ['🍎', '🐟', '⭐', '🚗', '🌼', '⚽', '🐱', '🍌'];
+      let value = n - 1;
+      const sequence = Array.from({ length: 3 }, () => {
+        const icon = icons[value % icons.length];
+        value = Math.floor(value / icons.length);
+        return icon;
+      });
+      const position = (n - 1) % sequence.length;
+      const answer = sequence[position];
+      return choice(
+        `Ghi nhớ chuỗi ${sequence.join(' - ')}. Hình ở vị trí thứ ${position + 1} là gì?`,
+        answer,
+        icons.filter(x => x !== answer),
+        `Ở vị trí thứ ${position + 1} là ${answer}.`
+      );
+    }
+
     if (topicKey === 'matching') {
+      const themes = [
+        { label: 'con vật với tiếng kêu', pairs: [['Mèo', 'Meo meo'], ['Chó', 'Gâu gâu'], ['Vịt', 'Cạp cạp'], ['Bò', 'Ụm bò'], ['Gà', 'Ò ó o']] },
+        { label: 'đồ vật với công dụng', pairs: [['Bút', 'Viết'], ['Kéo', 'Cắt'], ['Thước', 'Đo'], ['Ô', 'Che mưa'], ['Lược', 'Chải tóc']] },
+        { label: 'đồ vật với nơi thường thấy', pairs: [['Bát', 'Nhà bếp'], ['Bảng', 'Lớp học'], ['Gối', 'Phòng ngủ'], ['Xích đu', 'Sân chơi'], ['Cây', 'Vườn']] },
+        { label: 'con vật với nơi sống', pairs: [['Cá', 'Ao'], ['Chim', 'Tổ'], ['Thỏ', 'Hang'], ['Ong', 'Tổ ong'], ['Gà', 'Chuồng']] }
+      ];
+      const theme = themes[(n - 1) % themes.length];
+      const start = Math.floor((n - 1) / themes.length) % theme.pairs.length;
+      const pairs = Array.from({ length: 4 }, (_, i) => theme.pairs[(start + i) % theme.pairs.length]);
       return {
         type: 'match',
-        q: `[Logic nối #${n}] Nối cặp tương ứng`,
-        pairs: [
-          ['Mèo', 'Kêu meo meo'],
-          ['Chó', 'Sủa gâu gâu'],
-          ['Bút chì', 'Dùng để viết'],
-          ['Thước kẻ', 'Dùng để đo']
-        ],
-        ex: 'Nối đúng đặc điểm hoặc công dụng.'
+        q: `Nối ${theme.label}: ${pairs.map(pair => pair[0]).join(', ')}`,
+        pairs,
+        ex: `Mỗi cặp có quan hệ ${theme.label}.`
       };
     }
-    const ch = makeChoices('Quả cam', ['Quả cam', 'Cái ghế', 'Quyển vở', 'Đôi dép']);
-    return { q: `[IQ #${n}] Từ nào khác nhóm với "Cái bàn, Chiếc ghế, Tủ sách"?`, ...ch, ex: 'Quả cam là trái cây, khác nhóm đồ nội thất.' };
+
+    if (topicKey === 'counting') {
+      const icons = ['🍎', '⭐', '🐟', '🌼', '🔵', '🐞', '🐱', '🚗'];
+      const index = n - 1;
+      const icon = icons[Math.floor(index / 10) % icons.length];
+      const count = (index % 10) + 1;
+      const answer = String(count);
+      return choice(
+        `Đếm số hình ${icon}: ${Array(count).fill(icon).join(' ')}`,
+        answer,
+        Array.from({ length: 12 }, (_, i) => String(i + 1)).filter(value => value !== answer),
+        `Có ${count} hình ${icon}.`
+      );
+    }
+
+    if (topicKey === 'sequence') {
+      const sequences = [
+        ['Thức dậy', 'Đánh răng', 'Ăn sáng', 'Đi học'],
+        ['Hạt', 'Nảy mầm', 'Cây con', 'Cây lớn'],
+        ['Trứng', 'Sâu bướm', 'Kén', 'Bướm'],
+        ['Rửa tay', 'Ngồi vào bàn', 'Ăn cơm', 'Dọn bát'],
+        ['Mặc quần áo', 'Mang giày', 'Đeo cặp', 'Đến trường'],
+        ['Làm ướt tay', 'Xoa xà phòng', 'Rửa sạch', 'Lau khô']
+      ];
+      const permutations = [
+        [0, 1, 2, 3], [2, 0, 3, 1], [1, 3, 0, 2], [3, 2, 1, 0]
+      ];
+      const index = n - 1;
+      const sequence = sequences[index % sequences.length];
+      const shuffled = permutations[Math.floor(index / sequences.length) % permutations.length].map(i => sequence[i]);
+      return {
+        type: 'order',
+        q: `Sắp xếp theo đúng trình tự: ${shuffled.join(' · ')}`,
+        words: sequence,
+        answer: sequence.join(' '),
+        ex: `Thứ tự đúng là: ${sequence.join(' → ')}.`
+      };
+    }
+
+    if (topicKey === 'analogy') {
+      const relations = [
+        ['Mắt', 'nhìn', 'Tai', 'nghe', ['ngửi', 'nếm', 'cầm']],
+        ['Bút', 'viết', 'Kéo', 'cắt', ['đo', 'đọc', 'uống']],
+        ['Giày', 'chân', 'Mũ', 'đầu', ['tay', 'gối', 'vai']],
+        ['Chim', 'bay', 'Cá', 'bơi', ['chạy', 'leo', 'nhảy']],
+        ['Thước', 'đo', 'Đồng hồ', 'xem giờ', ['cắt', 'quét', 'nấu']],
+        ['Bàn chải', 'đánh răng', 'Lược', 'chải tóc', ['viết', 'đo', 'xúc']],
+        ['Ngày', 'mặt trời', 'Đêm', 'mặt trăng', ['cầu vồng', 'đèn đỏ', 'mây']],
+        ['Bò', 'sữa', 'Gà', 'trứng', ['mật ong', 'len', 'lá']]
+      ];
+      const relation = relations[(n - 1) % relations.length];
+      const variant = Math.floor((n - 1) / relations.length) % 3;
+      const prompt = variant === 0
+        ? `${relation[0]} đi với ${relation[1]} như ${relation[2]} đi với gì?`
+        : variant === 1
+          ? `${relation[0]} : ${relation[1]} giống như ${relation[2]} : ?`
+          : `Mối liên hệ ${relation[0]} - ${relation[1]}; ${relation[2]} - ?`;
+      return choice(prompt, relation[3], relation[4], `Mối liên hệ đúng là ${relation[2]} – ${relation[3]}.`);
+    }
+
+    if (topicKey === 'visual') {
+      const symbols = ['●', '▲', '■', '◆', '★', '♥', '⬟', '✚'];
+      const index = n - 1;
+      const first = symbols[index % symbols.length];
+      let second = symbols[(Math.floor(index / symbols.length) + 1) % symbols.length];
+      if (first === second) second = symbols[(symbols.indexOf(second) + 1) % symbols.length];
+      return choice(
+        `Hình còn thiếu là gì: ${first} ${second} ${first} ${second} ...`,
+        first,
+        symbols.filter(x => x !== first),
+        `Hai hình luân phiên nhau nên tiếp theo là ${first}.`
+      );
+    }
+
+    if (topicKey === 'attention') {
+      const symbols = ['🍎', '⭐', '🔵', '🐟'];
+      let code = n - 1;
+      const sequence = Array.from({ length: 4 }, () => {
+        const icon = symbols[code % symbols.length];
+        code = Math.floor(code / symbols.length);
+        return icon;
+      });
+      const target = sequence.join(' ');
+      const alternatives = sequence.map((_, i) => {
+        const changed = [...sequence];
+        changed[i] = symbols[(symbols.indexOf(changed[i]) + 1) % symbols.length];
+        return changed.join(' ');
+      });
+      return choice(`Dãy nào giống hệt mẫu: ${target}?`, target, alternatives, `Dãy đúng có đủ và đúng thứ tự: ${target}.`);
+    }
+
+    if (topicKey === 'cause') {
+      const facts = [
+        ['Trời mưa thì sân thường ướt.', 'Trời mưa thì sân thường khô ráo.', 'Nước mưa làm sân ướt.'],
+        ['Để đá ngoài nắng lâu thì đá có thể tan.', 'Để đá ngoài nắng lâu thì đá sẽ lạnh hơn.', 'Nhiệt làm đá tan thành nước.'],
+        ['Cây lâu ngày không có nước có thể bị héo.', 'Cây lâu ngày không có nước vẫn luôn xanh tốt.', 'Cây cần nước để sống và phát triển.'],
+        ['Bật đèn trong phòng tối làm phòng sáng hơn.', 'Bật đèn trong phòng tối làm phòng tối hơn.', 'Ánh sáng từ đèn giúp phòng sáng hơn.'],
+        ['Để kem lạnh ở nơi nóng lâu thì kem sẽ tan.', 'Để kem lạnh ở nơi nóng lâu thì kem sẽ cứng hơn.', 'Kem sẽ mềm và tan chảy khi gặp nóng.'],
+        ['Rửa tay bằng xà phòng giúp tay sạch hơn.', 'Rửa tay bằng xà phòng làm tay bẩn hơn.', 'Xà phòng và nước giúp rửa sạch bụi bẩn.'],
+        ['Mặc áo ấm khi trời lạnh giúp cơ thể dễ chịu hơn.', 'Mặc áo ấm khi trời lạnh làm cơ thể lạnh hơn.', 'Áo ấm giúp giữ nhiệt cho cơ thể.'],
+        ['Tưới cây vừa đủ giúp cây phát triển.', 'Tưới cây quá nhiều lần luôn làm cây khỏe hơn.', 'Cây cần lượng nước phù hợp; tưới quá nhiều cũng không tốt.']
+      ];
+      const fact = facts[(n - 1) % facts.length];
+      const isTrue = Math.floor((n - 1) / facts.length) % 2 === 0;
+      return {
+        type: 'truefalse',
+        q: `Nhận định: ${isTrue ? fact[0] : fact[1]} Đúng hay Sai?`,
+        answer: isTrue,
+        ex: fact[2]
+      };
+    }
+
+    if (topicKey === 'route') {
+      const directions = [
+        { symbol: '↑', row: -1, column: 0 },
+        { symbol: '→', row: 0, column: 1 },
+        { symbol: '↓', row: 1, column: 0 },
+        { symbol: '←', row: 0, column: -1 }
+      ];
+      const index = n - 1;
+      const firstIndex = Math.floor(index / 3) % directions.length;
+      const first = directions[firstIndex];
+      const second = directions[(firstIndex + (index % 3) + 1) % directions.length];
+      const row = 1 + first.row + second.row;
+      const column = 1 + first.column + second.column;
+      const labels = [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      const answer = labels[row][column];
+      return choice(
+        `Trên lưới A B C / D E F / G H I, bắt đầu ở E rồi đi ${first.symbol} ${second.symbol}. Đến ô nào?`,
+        answer,
+        labels.flat().filter(x => x !== answer),
+        `Đi từ E theo hai mũi tên sẽ đến ô ${answer}.`
+      );
+    }
+
+    return null;
   }
 
   function dtdChoice(q, answer, distractors, ex) {
@@ -586,9 +862,14 @@
     Object.entries(bank).forEach(([key, topic]) => {
       if (!topic || !Array.isArray(topic.questions)) return;
       let added = 0;
-      const targetAdded = key.indexOf('dtd_') === 0 ? 120 : TARGET_ADDED_PER_TOPIC;
+      const targetAdded = key.indexOf('dtd_') === 0
+        ? 120
+        : subj === 'iq'
+          ? (IQ_ADDED_PER_TOPIC[key] || 0)
+          : TARGET_ADDED_PER_TOPIC;
       let counter = 1;
-      while (added < targetAdded && counter < 25000) {
+      const maxAttempts = subj === 'iq' ? Math.max(targetAdded * 20, targetAdded + 100) : 25000;
+      while (added < targetAdded && counter < maxAttempts) {
         let qObj = null;
         if (key.indexOf('dtd_') === 0) {
           qObj = genDoanThiDiemQuestion(key, counter);
