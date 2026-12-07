@@ -209,6 +209,30 @@
     ];
     const item = letters[n % letters.length];
 
+    if (topicKey === 'dictation') {
+      const timePhrases = [
+        'Mỗi buổi sáng', 'Mỗi buổi chiều', 'Mỗi buổi tối', 'Sau giờ học', 'Vào ngày nghỉ',
+        'Trước bữa cơm', 'Mỗi cuối tuần', 'Hôm nay', 'Mỗi ngày', 'Khi rảnh'
+      ];
+      const children = ['bé An', 'bạn Bình', 'bé Chi', 'bạn Dũng', 'bé Hà', 'bạn Lan', 'bé Nam', 'bạn Mai', 'bé Phúc', 'bạn Vy'];
+      const activities = [
+        'đọc sách', 'tưới cây', 'quét sân', 'xếp đồ chơi', 'giúp mẹ nhặt rau',
+        'cho gà ăn', 'chăm sóc cây', 'viết bài', 'gấp quần áo', 'rửa tay sạch sẽ'
+      ];
+      const index = n - 1;
+      const timePhrase = timePhrases[Math.floor(index / (children.length * activities.length)) % timePhrases.length];
+      const child = children[Math.floor(index / activities.length) % children.length];
+      const activity = activities[index % activities.length];
+      const sentence = `${timePhrase}, ${child} ${activity}.`;
+      return {
+        type: 'dictation',
+        q: 'Nghe câu và viết lại (5–15 chữ)',
+        speak: sentence,
+        answer: sentence,
+        ex: `Câu đúng: ${sentence}`
+      };
+    }
+
     if (topicKey === 'alphabet' || topicKey === 'spelling') {
       if (n % 3 === 0) {
         return { type: 'fill', q: `[Mẫu #${n}] Chữ cái đầu tiên của từ "${item.word}" là chữ gì?`, answer: item.ch, ex: `"${item.word}" bắt đầu bằng chữ "${item.ch}".` };

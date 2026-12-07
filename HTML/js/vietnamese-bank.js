@@ -41,19 +41,19 @@ window.SUBJECT_BANK = {
     "questions": [
       { "q": "B + A ghép thành tiếng nào?", "a": ["ba", "bo", "bi", "bu"], "ok": 0, "ex": "Ghép lại được tiếng “ba”." },
       { "q": "C + A ghép thành tiếng nào?", "a": ["ca", "co", "ci", "cu"], "ok": 0, "ex": "Ghép lại được tiếng “ca”." },
-      { "q": "M + E ghép thành tiếng nào?", "a": ["me", "me", "mi", "mu"], "ok": 0, "ex": "Ghép lại được tiếng “me”." },
+      { "q": "M + E ghép thành tiếng nào?", "a": ["me", "ma", "mi", "mu"], "ok": 0, "ex": "Ghép lại được tiếng “me”." },
       { "q": "N + A ghép thành tiếng nào?", "a": ["na", "no", "ni", "nu"], "ok": 0, "ex": "Ghép lại được tiếng “na”." },
-      { "q": "B + É ghép thành tiếng nào?", "a": ["bé", "bé", "bi", "bu"], "ok": 0, "ex": "Ghép lại được tiếng “bé”." },
+      { "q": "B + É ghép thành tiếng nào?", "a": ["bé", "bê", "bi", "bu"], "ok": 0, "ex": "Ghép lại được tiếng “bé”." },
       { "q": "H + OA ghép thành tiếng nào?", "a": ["hoa", "hoo", "hi", "hu"], "ok": 0, "ex": "Ghép lại được tiếng “hoa”." },
-      { "q": "CH + IM ghép thành tiếng nào?", "a": ["chim", "chim", "chi", "chu"], "ok": 0, "ex": "Ghép lại được tiếng “chim”." },
-      { "q": "TH + Ỏ ghép thành tiếng nào?", "a": ["thỏ", "thỏ", "thi", "thu"], "ok": 0, "ex": "Ghép lại được tiếng “thỏ”." },
-      { "q": "GH + Ế ghép thành tiếng nào?", "a": ["ghế", "ghế", "ghi", "ghu"], "ok": 0, "ex": "Ghép lại được tiếng “ghế”." },
-      { "q": "NGH + Ỉ ghép thành tiếng nào?", "a": ["nghỉ", "nghỉ", "nghi", "nghu"], "ok": 0, "ex": "Ghép lại được tiếng “nghỉ”." },
-      { "q": "TR + ÂU ghép thành tiếng nào?", "a": ["trâu", "trâu", "tri", "tru"], "ok": 0, "ex": "Ghép lại được tiếng “trâu”." },
-      { "q": "PH + Ố ghép thành tiếng nào?", "a": ["phố", "phố", "phi", "phu"], "ok": 0, "ex": "Ghép lại được tiếng “phố”." },
-      { "q": "QU + Ả ghép thành tiếng nào?", "a": ["quả", "quả", "qui", "quu"], "ok": 0, "ex": "Ghép lại được tiếng “quả”." },
-      { "q": "KH + Ế ghép thành tiếng nào?", "a": ["khế", "khế", "khi", "khu"], "ok": 0, "ex": "Ghép lại được tiếng “khế”." },
-      { "q": "NH + À ghép thành tiếng nào?", "a": ["nhà", "nhà", "nhi", "nhu"], "ok": 0, "ex": "Ghép lại được tiếng “nhà”." }
+      { "q": "CH + IM ghép thành tiếng nào?", "a": ["chim", "chi", "chum", "chu"], "ok": 0, "ex": "Ghép lại được tiếng “chim”." },
+      { "q": "TH + Ỏ ghép thành tiếng nào?", "a": ["thỏ", "tho", "thi", "thu"], "ok": 0, "ex": "Ghép lại được tiếng “thỏ”." },
+      { "q": "GH + Ế ghép thành tiếng nào?", "a": ["ghế", "ghé", "ghi", "ghê"], "ok": 0, "ex": "Ghép lại được tiếng “ghế”." },
+      { "q": "NGH + Ỉ ghép thành tiếng nào?", "a": ["nghỉ", "nghi", "nghĩ", "nghé"], "ok": 0, "ex": "Ghép lại được tiếng “nghỉ”." },
+      { "q": "TR + ÂU ghép thành tiếng nào?", "a": ["trâu", "tra", "tri", "trừ"], "ok": 0, "ex": "Ghép lại được tiếng “trâu”." },
+      { "q": "PH + Ố ghép thành tiếng nào?", "a": ["phố", "phô", "phi", "phù"], "ok": 0, "ex": "Ghép lại được tiếng “phố”." },
+      { "q": "QU + Ả ghép thành tiếng nào?", "a": ["quả", "qua", "quà", "quý"], "ok": 0, "ex": "Ghép lại được tiếng “quả”." },
+      { "q": "KH + Ế ghép thành tiếng nào?", "a": ["khế", "khe", "khê", "khỉ"], "ok": 0, "ex": "Ghép lại được tiếng “khế”." },
+      { "q": "NH + À ghép thành tiếng nào?", "a": ["nhà", "nha", "nhớ", "nhi"], "ok": 0, "ex": "Ghép lại được tiếng “nhà”." }
     ]
   },
   "word": {
@@ -111,11 +111,11 @@ window.SUBJECT_BANK = {
   "dictation": {
     "name": "Nghe và viết câu",
     "icon": "🎧",
-    "desc": "Nghe câu tiếng Việt rồi gõ lại chính xác.",
+    "desc": "Nghe câu tiếng Việt dài 5–15 chữ rồi gõ lại chính xác.",
     "questions": [
-      { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Bé Lan đi học", "answer": "bé lan đi học", "ex": "Câu đúng: Bé Lan đi học." },
-      { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Bầu trời trong xanh", "answer": "bầu trời trong xanh", "ex": "Câu đúng: Bầu trời trong xanh." },
-      { "type": "dictation", "q": "Nghe rồi viết lại câu", "speak": "Em chăm chỉ học bài", "answer": "em chăm chỉ học bài", "ex": "Câu đúng: Em chăm chỉ học bài." }
+      { "type": "dictation", "q": "Nghe câu và viết lại (5–15 chữ)", "speak": "Buổi sáng, bé Lan tự gấp chăn rồi chuẩn bị đi học.", "answer": "Buổi sáng, bé Lan tự gấp chăn rồi chuẩn bị đi học.", "ex": "Câu đúng: Buổi sáng, bé Lan tự gấp chăn rồi chuẩn bị đi học." },
+      { "type": "dictation", "q": "Nghe câu và viết lại (5–15 chữ)", "speak": "Sau giờ học, Nam giúp mẹ tưới những luống rau xanh.", "answer": "Sau giờ học, Nam giúp mẹ tưới những luống rau xanh.", "ex": "Câu đúng: Sau giờ học, Nam giúp mẹ tưới những luống rau xanh." },
+      { "type": "dictation", "q": "Nghe câu và viết lại (5–15 chữ)", "speak": "Trên đường đến trường, các bạn nhỏ vui vẻ chào cô giáo.", "answer": "Trên đường đến trường, các bạn nhỏ vui vẻ chào cô giáo.", "ex": "Câu đúng: Trên đường đến trường, các bạn nhỏ vui vẻ chào cô giáo." }
     ]
   },
   "sentenceOrder": {
