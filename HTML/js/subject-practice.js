@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let selected = 'all';
   let examMode = false;
+  let examSchoolMode = false;
   let session = [];
   let idx = 0;
   let score = 0;
@@ -55,15 +56,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const all = () => {
     const raw = Object.values(topics).flatMap(t =>
-      (t.questions || []).map(q => ({ ...q, topic: t.name }))
+      (t.questions || []).map(q => ({ ...q, topic: t.name, school: t.school }))
     );
     return dedupePool(raw);
   };
 
   const total = all().length;
   if ($('#questionTotal')) $('#questionTotal').textContent = total.toLocaleString('vi-VN');
+  const topicCount = Object.keys(topics).filter(key => key !== 'examMix').length;
+  if ($('#topicTotal')) $('#topicTotal').textContent = topicCount;
   if ($('#bankSummary')) {
-    $('#bankSummary').textContent = `${total.toLocaleString('vi-VN')} câu hỏi không trùng lặp · ${Object.keys(topics).length} chủ đề · đầy đủ dạng bài & đề kiểm tra`;
+    $('#bankSummary').textContent = `${total.toLocaleString('vi-VN')} câu hỏi không trùng lặp · ${topicCount} chủ đề · đầy đủ dạng bài & đề kiểm tra`;
   }
 
   // Thêm nút Đề kiểm tra tổng hợp nếu chưa có trong khu vực cài đặt
@@ -82,6 +85,22 @@ document.addEventListener('DOMContentLoaded', () => {
       settingsBox.appendChild(examBtn);
     }
     examBtn.addEventListener('click', () => launchSession(true));
+  }
+
+  if (settingsBox && !$('#startDtdExamBtn')) {
+    const examBtn = document.createElement('button');
+    examBtn.type = 'button';
+    examBtn.id = 'startDtdExamBtn';
+    examBtn.className = 'btn yellow';
+    examBtn.style.marginTop = '10px';
+    examBtn.textContent = '🏫 Làm đề luyện Đoàn Thị Điểm';
+    const genericExamBtn = $('#startExamBtn');
+    if (genericExamBtn) {
+      genericExamBtn.insertAdjacentElement('afterend', examBtn);
+    } else {
+      settingsBox.appendChild(examBtn);
+    }
+    examBtn.addEventListener('click', () => launchSession(true, true));
   }
 
   if (grid) {
@@ -193,7 +212,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function build() {
     const reqCount = examMode ? 20 : +($('#questionCount')?.value || 10);
     const rawPool = examMode
-      ? all()
+      ? examSchoolMode
+        ? all().filter(q => q.school === 'doanthidiem')
+        : all()
       : selected === 'all'
         ? all()
         : (topics[selected]?.questions || []).map(q => ({ ...q, topic: topics[selected]?.name || selected }));
@@ -236,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
     answered = answers[idx] !== null;
     visited[idx] = true;
     renderNavigator();
-    const prefix = examMode ? '[Đề kiểm tra] ' : '';
+    const prefix = examSchoolMode ? '[Đề luyện] ' : examMode ? '[Đề kiểm tra] ' : '';
     if ($('#sessionTopic')) $('#sessionTopic').textContent = `${prefix}${q.topic || ''}`;
     if ($('#sessionCount')) $('#sessionCount').textContent = `Câu ${idx + 1}/${session.length}`;
     if ($('#bankCount')) $('#bankCount').textContent = `Câu ${idx + 1}/${session.length}`;
@@ -600,8 +621,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     if (typeof recordAttempt === 'function') {
-      const topicLabel = examMode
-        ? 'Đề kiểm tra tổng hợp'
+      const topicLabel = examSchoolMode
+        ? 'Đề luyện Đoàn Thị Điểm'
+        : examMode
+          ? 'Đề kiểm tra tổng hợp'
         : (selected === 'all' ? 'Tổng hợp' : (topics[selected]?.name || selected));
       recordAttempt(subject, topicLabel, session.length, rightCount, duration, wrongItems, snapshots);
     }
@@ -624,8 +647,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  function launchSession(isExam = false) {
+  function launchSession(isExam = false, forDoanThiDiem = false) {
     examMode = isExam;
+    examSchoolMode = forDoanThiDiem;
     if ($('#quizSection')) $('#quizSection').hidden = false;
     if ($('#resultCard')) $('#resultCard').hidden = true;
     if ($('#subjectQuiz')) $('#subjectQuiz').hidden = false;

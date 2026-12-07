@@ -2307,3 +2307,18 @@ button, input, select {
     padding: 22px 18px;
   }
 }
+[data-school="doanthidiem"] {
+  border-left: 4px solid #0f766e !important;
+  background-color: #f0fdfa;
+}
+[data-school="doanthidiem"]::after {
+  content: "Đoàn Thị Điểm";
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f766e;
+  background: #ccfbf1;
+  border-radius: 999px;
+}

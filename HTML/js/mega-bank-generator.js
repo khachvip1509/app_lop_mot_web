@@ -301,6 +301,278 @@
     return { q: `[IQ #${n}] Từ nào khác nhóm với "Cái bàn, Chiếc ghế, Tủ sách"?`, ...ch, ex: 'Quả cam là trái cây, khác nhóm đồ nội thất.' };
   }
 
+  function dtdChoice(q, answer, distractors, ex) {
+    return { q, ...makeChoices(String(answer), distractors.map(String)), ex };
+  }
+
+  function dtdQuantityChoices(answer, unit) {
+    const values = new Set([answer]);
+    for (const offset of [-1, 1, -2, 2, -3, 3]) {
+      const value = answer + offset;
+      if (value >= 0 && value <= 20) values.add(value);
+      if (values.size === 4) break;
+    }
+    return [...values].map(value => `${value} ${unit}`);
+  }
+
+  function genDoanThiDiemQuestion(topicKey, n) {
+    const prefix = '[Đoàn Thị Điểm - Luyện tập]';
+    const mode = (n - 1) % 5;
+
+    if (topicKey === 'dtd_can_bang_tach_so') {
+      if (mode === 0) {
+        const a = (n * 5) % 6 + 1;
+        const b = (n * 7) % 6 + 1;
+        const sum = a + b;
+        const left = (n * 3) % (sum + 1);
+        const answer = sum - left;
+        return dtdChoice(
+          `${prefix} Điền số còn thiếu: ${left} + ? = ${a} + ${b}`,
+          answer,
+          [answer + 1, Math.max(0, answer - 1), answer + 2],
+          `${a} + ${b} = ${sum}; ${left} + ${answer} = ${sum}.`
+        );
+      }
+      if (mode === 1) {
+        const left = (n * 2) % 5;
+        const missing = (n * 3) % 6;
+        const right = left + missing;
+        return dtdChoice(
+          `${prefix} Tìm số thích hợp: ? + ${left} = ${right}`,
+          missing,
+          [missing + 1, Math.max(0, missing - 1), missing + 2],
+          `${right} - ${left} = ${missing}, vậy số cần điền là ${missing}.`
+        );
+      }
+      if (mode === 2) {
+        const start = 5 + ((n * 3) % 6);
+        const takeAway = (n * 5) % (start + 1);
+        const result = start - takeAway;
+        return dtdChoice(
+          `${prefix} Điền số còn thiếu: ${start} - ? = ${result}`,
+          takeAway,
+          [takeAway + 1, Math.max(0, takeAway - 1), takeAway + 2],
+          `${start} - ${takeAway} = ${result}.`
+        );
+      }
+      if (mode === 3) {
+        const a = (n * 2) % 5 + 1;
+        const b = (n * 3) % 5 + 1;
+        const sum = a + b;
+        const firstPart = (n * 7) % (sum + 1);
+        const answer = sum - firstPart;
+        return dtdChoice(
+          `${prefix} Cân bằng hai phép tính: ${a} + ${b} = ${firstPart} + ?`,
+          answer,
+          [answer + 1, Math.max(0, answer - 1), answer + 2],
+          `${a} + ${b} = ${sum}; ${sum} - ${firstPart} = ${answer}.`
+        );
+      }
+      const total = 6 + ((n * 3) % 5);
+      const part = (n * 7) % (total - 1) + 1;
+      const otherPart = total - part;
+      const answer = `${part} và ${otherPart}`;
+      const wrong = [`${part - 1} và ${otherPart + 1}`, `${part + 1} và ${otherPart - 1}`, `${total} và 0`];
+      return dtdChoice(
+        `${prefix} Tách ${total} thành hai phần. Chọn cách tách đúng:`,
+        answer,
+        wrong,
+        `${part} + ${otherPart} = ${total}, nên có thể tách ${total} thành ${part} và ${otherPart}.`
+      );
+    }
+
+    if (topicKey === 'dtd_day_so_so_sanh') {
+      if (mode === 0 || mode === 1) {
+        const step = (n % 3) + 1;
+        const start = n % 7;
+        const seq = mode === 0
+          ? [start, start + step, start + step * 2, start + step * 3]
+          : [start, start + step, '?', start + step * 3, start + step * 4];
+        const answer = start + step * (mode === 0 ? 4 : 2);
+        return dtdChoice(
+          `${prefix} ${mode === 0 ? 'Điền số tiếp theo' : 'Tìm số còn thiếu'} trong dãy: ${seq.join('; ')}`,
+          answer,
+          [answer + 1, Math.max(0, answer - 1), answer + step],
+          `Mỗi số tăng thêm ${step}; số cần điền là ${answer}.`
+        );
+      }
+      if (mode === 2) {
+        const a = (n * 3) % 10;
+        const b = (n * 7 + 1) % 10;
+        const c = (n * 5) % 10;
+        const d = (n * 2 + 3) % 10;
+        const left = a + b;
+        const right = c + d;
+        const answer = left < right ? '<' : left > right ? '>' : '=';
+        return dtdChoice(
+          `${prefix} Điền dấu thích hợp: ${a} + ${b} ... ${c} + ${d}`,
+          answer,
+          ['<', '>', '='],
+          `${a} + ${b} = ${left} và ${c} + ${d} = ${right}; vì vậy điền dấu ${answer}.`
+        );
+      }
+      if (mode === 3) {
+        const start = n % 4;
+        const step = (n % 2) + 1;
+        const values = [start, start + step, start + step * 2, start + step * 3];
+        const sorted = [...values].sort((a, b) => a - b);
+        const answer = sorted.join('; ');
+        const swapped = [...sorted];
+        [swapped[0], swapped[1]] = [swapped[1], swapped[0]];
+        const rotated = [...sorted.slice(1), sorted[0]];
+        return dtdChoice(
+          `${prefix} Sắp xếp từ bé đến lớn: ${values.join('; ')}`,
+          answer,
+          [sorted.reverse().join('; '), swapped.join('; '), rotated.join('; ')],
+          `Thứ tự từ bé đến lớn là ${answer}.`
+        );
+      }
+      const lower = (n % 5) + 2;
+      const answer = lower + 1;
+      return dtdChoice(
+        `${prefix} Chọn số lớn hơn ${lower} nhưng bé hơn ${lower + 4}:`,
+        answer,
+        [lower - 1, lower, lower + 4],
+        `${lower} < ${answer} < ${lower + 4}, nên ${answer} thỏa mãn.`
+      );
+    }
+
+    if (topicKey === 'dtd_so_do_hinh_vitri') {
+      const geometryMode = (n - 1) % 7;
+      if (geometryMode === 0) {
+        const names = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Lan'];
+        const index = (n % 4) + 1;
+        const answer = names[index + 1];
+        return dtdChoice(
+          `${prefix} Xếp hàng từ trái sang phải: ${names.join(', ')}. Bạn nào đứng ngay bên phải ${names[index]}?`,
+          answer,
+          names.filter((_, i) => i !== index + 1).slice(0, 3),
+          `Bạn đứng ngay bên phải ${names[index]} là ${answer}.`
+        );
+      }
+      if (geometryMode === 1) {
+        const base = [(n * 2) % 4, (n * 3) % 4, (n * 5) % 4, (n * 7) % 4];
+        const row2 = [base[0] + base[1], base[1] + base[2], base[2] + base[3]];
+        const row3 = [row2[0] + row2[1], row2[1] + row2[2]];
+        const answer = row3[0] + row3[1];
+        return dtdChoice(
+          `${prefix} Tháp số có hàng đáy ${base.join('; ')}. Mỗi ô phía trên bằng tổng hai ô ngay dưới. Số ở đỉnh là bao nhiêu?`,
+          answer,
+          [answer + 1, Math.max(0, answer - 1), answer + 2],
+          `Các hàng tiếp theo là ${row2.join('; ')} rồi ${row3.join('; ')}; đỉnh tháp là ${answer}.`
+        );
+      }
+      if (geometryMode === 2) {
+        const shapes = ['hình tròn', 'hình vuông', 'hình tam giác'];
+        const start = n % shapes.length;
+        const sequence = Array.from({ length: 5 }, (_, i) => shapes[(start + i) % shapes.length]);
+        const answer = shapes[(start + sequence.length) % shapes.length];
+        return dtdChoice(
+          `${prefix} Dãy hình lặp lại: ${sequence.join(', ')}, ... Hình tiếp theo là gì?`,
+          answer,
+          shapes.filter(shape => shape !== answer).concat('hình chữ nhật'),
+          `Dãy lặp theo thứ tự hình tròn, hình vuông, hình tam giác; tiếp theo là ${answer}.`
+        );
+      }
+      if (geometryMode === 3) {
+        const house = (n % 4) + 2;
+        const answer = house * 2 - 1;
+        return dtdChoice(
+          `${prefix} Các ngôi nhà được đánh số lẻ liên tiếp: 1; 3; 5; 7; ... Số nhà thứ ${house} là số nào?`,
+          answer,
+          [answer - 2, answer + 1, answer + 2],
+          `Mỗi số nhà tăng thêm 2; số nhà thứ ${house} mang số ${answer}.`
+        );
+      }
+      if (geometryMode === 4) {
+        const rows = n % 2 === 0 ? 2 : 3;
+        const columns = 4;
+        const pieces = rows * columns / 2;
+        return dtdChoice(
+          `${prefix} Tấm bìa có ${rows} hàng, mỗi hàng 4 ô vuông. Cắt thành các miếng, mỗi miếng gồm 2 ô liền nhau. Cắt được bao nhiêu miếng?`,
+          `${pieces} miếng`,
+          [`${pieces - 1} miếng`, `${pieces + 1} miếng`, `${rows * columns} miếng`],
+          `Có ${rows} × 4 = ${rows * columns} ô; chia thành miếng 2 ô được ${rows * columns} : 2 = ${pieces} miếng.`
+        );
+      }
+      if (geometryMode === 5) {
+        const shapes = [
+          { name: 'hình tam giác', sides: 3 },
+          { name: 'hình vuông', sides: 4 },
+          { name: 'hình chữ nhật', sides: 4 }
+        ];
+        const shape = shapes[n % shapes.length];
+        return dtdChoice(
+          `${prefix} ${shape.name} có bao nhiêu cạnh?`,
+          shape.sides,
+          [shape.sides - 1, shape.sides + 1, shape.sides + 2],
+          `${shape.name} có ${shape.sides} cạnh.`
+        );
+      }
+      const start = (n % 8) + 2;
+      const addFirst = (n * 2) % 5 + 1;
+      const beforeSubtract = start + addFirst;
+      const subtract = (n * 3) % (beforeSubtract + 1);
+      const addLast = (n * 5) % 4 + 1;
+      const answer = beforeSubtract - subtract + addLast;
+      return dtdChoice(
+        `${prefix} Bắt đầu ở ${start}, đi theo các bước +${addFirst}, -${subtract}, +${addLast}. Kết thúc ở số nào?`,
+        answer,
+        [answer + 1, Math.max(0, answer - 1), answer + 2],
+        `${start} + ${addFirst} = ${beforeSubtract}; ${beforeSubtract} - ${subtract} = ${beforeSubtract - subtract}; cộng ${addLast} được ${answer}.`
+      );
+    }
+
+    if (topicKey === 'dtd_toan_loi_van') {
+      const objects = ['quả cam', 'quyển vở', 'bông hoa', 'viên bi'];
+      const object = objects[n % objects.length];
+      if (mode === 0) {
+        const first = (n * 3) % 9 + 1;
+        const second = (n * 5) % (20 - first) + 1;
+        const answer = first + second;
+        return dtdChoice(
+          `${prefix} Bé có ${first} ${object}, được cho thêm ${second} ${object}. Bé có tất cả bao nhiêu ${object}?`,
+          `${answer} ${object}`,
+          dtdQuantityChoices(answer, object),
+          `Được cho thêm nên ta cộng: ${first} + ${second} = ${answer} ${object}.`
+        );
+      }
+      if (mode === 1) {
+        const first = 8 + ((n * 3) % 13);
+        const second = (n * 5) % first + 1;
+        const answer = first - second;
+        return dtdChoice(
+          `${prefix} Có ${first} ${object}, đã dùng ${second} ${object}. Còn lại bao nhiêu ${object}?`,
+          `${answer} ${object}`,
+          dtdQuantityChoices(answer, object),
+          `Đã dùng đi nên ta trừ: ${first} - ${second} = ${answer} ${object}.`
+        );
+      }
+      if (mode === 2) {
+        const first = (n * 2) % 8 + 1;
+        const second = (n * 3) % 8 + 1;
+        const total = first + second;
+        return dtdChoice(
+          `${prefix} Rổ thứ nhất có ${first} ${object}, rổ thứ hai có ${second} ${object}. Cả hai rổ có bao nhiêu ${object}?`,
+          `${total} ${object}`,
+          dtdQuantityChoices(total, object),
+          `Gộp hai nhóm lại: ${first} + ${second} = ${total} ${object}.`
+        );
+      }
+      const given = (n % 7) + 1;
+      const remaining = (n * 3) % 8 + 1;
+      const answer = given + remaining;
+      return dtdChoice(
+        `${prefix} Bé tặng bạn ${given} ${object}, sau đó còn ${remaining} ${object}. Lúc đầu bé có bao nhiêu ${object}?`,
+        `${answer} ${object}`,
+        dtdQuantityChoices(answer, object),
+        `Lúc đầu có số đồ vật đã tặng cộng với số còn lại: ${given} + ${remaining} = ${answer} ${object}.`
+      );
+    }
+
+    return null;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const bank = window.SUBJECT_BANK;
     const subj = document.body.dataset.subject || 'vi';
@@ -314,10 +586,13 @@
     Object.entries(bank).forEach(([key, topic]) => {
       if (!topic || !Array.isArray(topic.questions)) return;
       let added = 0;
+      const targetAdded = key.indexOf('dtd_') === 0 ? 120 : TARGET_ADDED_PER_TOPIC;
       let counter = 1;
-      while (added < TARGET_ADDED_PER_TOPIC && counter < 25000) {
+      while (added < targetAdded && counter < 25000) {
         let qObj = null;
-        if (subj === 'math') qObj = genMathQuestion(key, counter);
+        if (key.indexOf('dtd_') === 0) {
+          qObj = genDoanThiDiemQuestion(key, counter);
+        } else if (subj === 'math') qObj = genMathQuestion(key, counter);
         else if (subj === 'vietnamese' || subj === 'vi') qObj = genVietnameseQuestion(key, counter);
         else if (subj === 'english' || subj === 'en') qObj = genEnglishQuestion(key, counter);
         else qObj = genIqQuestion(key, counter);
@@ -334,7 +609,9 @@
     });
 
     if (!bank.examMix) {
-      const sampleFromTopics = Object.values(bank).flatMap(t => (t.questions || []).slice(0, 250));
+      const sampleFromTopics = Object.entries(bank)
+        .filter(([k]) => k.indexOf('dtd_') !== 0)
+        .flatMap(([, t]) => (t.questions || []).slice(0, 250));
       bank.examMix = {
         name: 'Đề kiểm tra tổng hợp',
         icon: '📝',
