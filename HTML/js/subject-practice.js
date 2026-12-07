@@ -286,7 +286,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('#bankCount')) $('#bankCount').textContent = `Câu ${idx + 1}/${session.length}`;
     if ($('#sessionBar')) $('#sessionBar').style.setProperty('--p', ((idx + 1) / session.length) * 100 + '%');
     if ($('#sessionScore')) $('#sessionScore').textContent = score;
-    if ($('#bankQuestion')) $('#bankQuestion').textContent = q.q || '';
+    const questionHeading = $('#bankQuestion');
+    if (questionHeading) {
+      questionHeading.textContent = q.q || '';
+      questionHeading.classList.toggle('long-prompt', (q.q || '').length > 58);
+    }
 
     const oldVisual = document.querySelector('#questionVisual');
     if (oldVisual) oldVisual.remove();
@@ -346,7 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const a = answers[idx];
     if (!a) return;
     answered = true;
-    document.querySelectorAll('#bankOptions button,#bankOptions input').forEach(x => {
+    document.querySelectorAll('#bankOptions button,#bankOptions input,#bankOptions textarea').forEach(x => {
       x.disabled = true;
     });
     if ($('#bankFeedback')) {
@@ -370,11 +374,21 @@ document.addEventListener('DOMContentLoaded', () => {
           : q.type === 'fill'
             ? 'Nhập kết quả hoặc từ/số còn thiếu'
             : 'Điền chữ còn thiếu';
-      o.innerHTML = `${q.type === 'dictation' ? '<button type="button" class="audio-button" id="playAudio">🔊 Nghe câu</button>' : ''}<div class="input-answer"><input id="textAnswer" autocomplete="off" placeholder="${ph}"><button type="button" class="btn" id="checkText">Kiểm tra</button></div>`;
+      const rows = q.type === 'dictation' ? 3 : 2;
+      o.innerHTML = `${q.type === 'dictation' ? '<button type="button" class="audio-button" id="playAudio">🔊 Nghe câu</button>' : ''}<div class="input-answer"><textarea id="textAnswer" rows="${rows}" autocomplete="off" placeholder="${ph}" aria-label="Nhập câu trả lời"></textarea><button type="button" class="btn" id="checkText">Kiểm tra</button></div>`;
       if (q.type === 'dictation') $('#playAudio').onclick = () => speak(q.speak, 'vi-VN');
       $('#checkText').onclick = () => judgeText(q);
+      $('#textAnswer').oninput = e => {
+        const field = e.currentTarget;
+        field.style.height = 'auto';
+        field.style.height = `${Math.min(field.scrollHeight, 220)}px`;
+        field.style.overflowY = field.scrollHeight > 220 ? 'auto' : 'hidden';
+      };
       $('#textAnswer').onkeydown = e => {
-        if (e.key === 'Enter') judgeText(q);
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          judgeText(q);
+        }
       };
       if (q.type === 'dictation') setTimeout(() => speak(q.speak, 'vi-VN'), 350);
     } else if (q.type === 'listen') {
