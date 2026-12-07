@@ -24,6 +24,10 @@
   --radius-lg: 26px;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -2152,6 +2156,124 @@ button, input, select {
   margin-right: 10px;
 }
 
+.visibility-settings > h2 {
+  margin-top: 0;
+}
+
+.visibility-settings > p {
+  color: var(--muted);
+}
+
+.visibility-subject-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.visibility-subject {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fcfbff;
+}
+
+.visibility-subject-header,
+.visibility-subject-toggle,
+.visibility-topic {
+  display: flex;
+  align-items: center;
+}
+
+.visibility-subject-header {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.visibility-subject-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.visibility-subject-toggle {
+  flex: 0 0 auto;
+  gap: 8px;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.visibility-subject input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+
+.visibility-topic-details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.visibility-topic-details summary {
+  padding: 12px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.visibility-topic-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding-top: 10px;
+}
+
+.visibility-topic {
+  min-width: 0;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.visibility-topic input {
+  flex: 0 0 auto;
+  margin: 1px 0 0;
+}
+
+.visibility-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.visibility-actions .btn {
+  min-width: 150px;
+}
+
+.visibility-status {
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.visibility-saved {
+  color: #158054 !important;
+}
+
+.visibility-error {
+  color: #c93546 !important;
+}
+
 /* ================= ENTERTAINMENT & GAMES ================= */
 .game-hero {
   padding: 60px 0;
@@ -2615,6 +2737,8 @@ button, input, select {
     grid-template-columns: 1fr;
   }
   .home-subjects,
+  .visibility-subject-list,
+  .visibility-topic-list,
   .games-grid,
   .template-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2645,6 +2769,8 @@ button, input, select {
     grid-template-columns: 1fr;
   }
   .home-subjects,
+  .visibility-subject-list,
+  .visibility-topic-list,
   .games-grid,
   .template-grid,
   .bank-stats,

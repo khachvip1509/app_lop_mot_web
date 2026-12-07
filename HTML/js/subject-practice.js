@@ -1,8 +1,46 @@
 /** Initializes topic selection, practice sessions, and quiz interactions. */
 document.addEventListener('DOMContentLoaded', () => {
-  const topics = window.SUBJECT_BANK || {};
+  const bank = window.SUBJECT_BANK || {};
   const subject = document.body.dataset.subject || 'vi';
   const topicColor = document.body.dataset.color || '#6c5ce7';
+  const visibility = typeof window.getStudyVisibility === 'function'
+    ? window.getStudyVisibility()
+    : { hiddenSubjects: [], hiddenTopics: {} };
+
+  /** Replaces a disabled subject page with an explanation and a safe way back. */
+  function showUnavailableMessage(message) {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const section = document.createElement('section');
+    section.className = 'section soft';
+    const container = document.createElement('div');
+    container.className = 'container';
+    const heading = document.createElement('h2');
+    heading.textContent = message;
+    const link = document.createElement('a');
+    link.className = 'btn';
+    link.href = '../index.html';
+    link.textContent = 'Quay về trang chủ';
+    container.append(heading, link);
+    section.appendChild(container);
+    main.replaceChildren(section);
+  }
+
+  if (visibility.hiddenSubjects.includes(subject)) {
+    showUnavailableMessage('Môn học này hiện đang được phụ huynh ẩn.');
+    return;
+  }
+
+  const hiddenTopics = visibility.hiddenTopics[subject] || [];
+  const topics = Object.fromEntries(
+    Object.entries(bank).filter(([key]) => key !== 'examMix' && !hiddenTopics.includes(key))
+  );
+  const examMixVisible = !hiddenTopics.includes('examMix');
+  if (!Object.keys(topics).length) {
+    showUnavailableMessage('Hiện chưa có phần ôn tập nào được bật cho môn học này.');
+    return;
+  }
+
   const SEEN_KEY = `hocvui_seen_q_${subject}`;
 
   let selected = 'all';
@@ -70,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const total = all().length;
   if ($('#questionTotal')) $('#questionTotal').textContent = total.toLocaleString('vi-VN');
-  const topicCount = Object.keys(topics).filter(key => key !== 'examMix').length;
+  const topicCount = Object.keys(topics).length;
   if ($('#topicTotal')) $('#topicTotal').textContent = topicCount;
   if ($('#bankSummary')) {
     $('#bankSummary').textContent = `${total.toLocaleString('vi-VN')} câu hỏi không trùng lặp · ${topicCount} chủ đề · đầy đủ dạng bài & đề kiểm tra`;
@@ -85,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     examBtn.className = 'btn yellow';
     examBtn.style.marginTop = '10px';
     examBtn.textContent = '📝 Thi đề kiểm tra tổng hợp';
+    examBtn.hidden = !examMixVisible;
     const startBtn = $('#startPractice');
     if (startBtn) {
       startBtn.insertAdjacentElement('afterend', examBtn);
@@ -101,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     examBtn.className = 'btn yellow';
     examBtn.style.marginTop = '10px';
     examBtn.textContent = '🏫 Làm đề luyện Đoàn Thị Điểm';
+    examBtn.hidden = !all().some(q => q.school === 'doanthidiem');
     const genericExamBtn = $('#startExamBtn');
     if (genericExamBtn) {
       genericExamBtn.insertAdjacentElement('afterend', examBtn);

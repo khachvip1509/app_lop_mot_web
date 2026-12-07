@@ -1,3 +1,59 @@
+const STUDY_VISIBILITY_STORAGE_KEY = 'hocvui_study_visibility';
+const SUBJECT_PAGE_KEYS = {
+  'math.html': 'math',
+  'vietnamese.html': 'vi',
+  'english.html': 'english',
+  'iq.html': 'iq'
+};
+
+/** Loads parent-configured subject and topic visibility, defaulting to visible. */
+window.getStudyVisibility = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STUDY_VISIBILITY_STORAGE_KEY) || '{}');
+    const hiddenTopics = {};
+    if (saved.hiddenTopics && typeof saved.hiddenTopics === 'object' && !Array.isArray(saved.hiddenTopics)) {
+      Object.entries(saved.hiddenTopics).forEach(([subject, topics]) => {
+        if (Array.isArray(topics)) hiddenTopics[subject] = topics.filter(topic => typeof topic === 'string');
+      });
+    }
+    return {
+      hiddenSubjects: Array.isArray(saved.hiddenSubjects)
+        ? saved.hiddenSubjects.filter(subject => typeof subject === 'string')
+        : [],
+      hiddenTopics
+    };
+  } catch (error) {
+    console.error('Không thể đọc cài đặt hiển thị môn học:', error);
+    return { hiddenSubjects: [], hiddenTopics: {} };
+  }
+};
+
+/** Saves the parent-configured subject and topic visibility. */
+window.saveStudyVisibility = visibility => {
+  if (!visibility || !Array.isArray(visibility.hiddenSubjects) || !visibility.hiddenTopics) {
+    throw new TypeError('Cài đặt hiển thị môn học không hợp lệ.');
+  }
+  const hiddenTopics = {};
+  Object.entries(visibility.hiddenTopics).forEach(([subject, topics]) => {
+    if (Array.isArray(topics)) hiddenTopics[subject] = [...new Set(topics.filter(topic => typeof topic === 'string'))];
+  });
+  localStorage.setItem(STUDY_VISIBILITY_STORAGE_KEY, JSON.stringify({
+    hiddenSubjects: [...new Set(visibility.hiddenSubjects.filter(subject => typeof subject === 'string'))],
+    hiddenTopics
+  }));
+};
+
+/** Checks whether a subject should be visible to the learner. */
+window.isStudySubjectVisible = subject =>
+  !window.getStudyVisibility().hiddenSubjects.includes(subject);
+
+/** Checks whether a topic should be visible to the learner. */
+window.isStudyTopicVisible = (subject, topic) => {
+  const visibility = window.getStudyVisibility();
+  return !visibility.hiddenSubjects.includes(subject) &&
+    !(visibility.hiddenTopics[subject] || []).includes(topic);
+};
+
 /** Loads saved learner state and fills in defaults for missing values. */
 function state() {
   return Object.assign(
@@ -50,6 +106,40 @@ document.addEventListener('DOMContentLoaded', () => {
     links.classList.remove('open');
     menu.setAttribute('aria-expanded', 'false');
   });
+});
+
+/** Hides subject links and daily items disabled by the parent. */
+function applyStudyVisibility() {
+  const visibility = window.getStudyVisibility();
+  const isVisible = subject => !visibility.hiddenSubjects.includes(subject);
+  document.querySelectorAll('a[href]').forEach(link => {
+    const page = link.href.split(/[?#]/)[0].split('/').pop().toLowerCase();
+    const subject = SUBJECT_PAGE_KEYS[page];
+    if (subject) link.hidden = !isVisible(subject);
+  });
+  document.querySelectorAll('.daily-items [data-subject]').forEach(item => {
+    item.hidden = !isVisible(item.dataset.subject);
+  });
+
+  const dailySection = document.querySelector('.home-daily');
+  if (!dailySection) return;
+  const visibleSubjects = Object.values(SUBJECT_PAGE_KEYS).filter(isVisible);
+  if (!visibleSubjects.length) {
+    dailySection.hidden = true;
+    return;
+  }
+
+  const dailyLink = dailySection.querySelector('a[href]');
+  const dailyPage = dailyLink?.href.split(/[?#]/)[0].split('/').pop().toLowerCase();
+  if (dailyLink && !isVisible(SUBJECT_PAGE_KEYS[dailyPage])) {
+    const replacement = Object.entries(SUBJECT_PAGE_KEYS).find(([, subject]) => isVisible(subject));
+    if (replacement) dailyLink.href = `pages/${replacement[0]}`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', applyStudyVisibility);
+window.addEventListener('storage', event => {
+  if (event.key === STUDY_VISIBILITY_STORAGE_KEY || event.key === null) applyStudyVisibility();
 });
 
 /** Reads learning history and fills in defaults for older saved records. */
