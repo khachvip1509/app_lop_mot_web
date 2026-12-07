@@ -1,3 +1,4 @@
+/** Registers the fixed Đoàn Thị Điểm math question topics. */
 (function () {
   window.MATH_TOPICS = window.MATH_TOPICS || {};
 

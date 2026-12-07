@@ -124,6 +124,7 @@ const COLORING_DECOR = {
   butterfly: '<g class="paint-decor"><path d="M304 151 Q285 110 262 108 Q279 116 279 133 M336 151 Q355 110 378 108 Q361 116 361 133 M319 155 L319 345 M232 178 Q255 192 270 218 M248 260 Q267 251 286 244 M408 178 Q385 192 370 218 M392 260 Q373 251 354 244 M66 385 Q95 356 124 385 M516 385 Q545 356 574 385 M93 423 L93 399 M545 423 L545 399" /><circle cx="262" cy="108" r="4" /><circle cx="378" cy="108" r="4" /></g>'
 };
 
+/** Renders an SVG coloring illustration and its numbered or completed view. */
 function renderColoringArtwork(key, template, colored = false, numbered = false) {
   const regions = template.regions.map((region, index) => {
     const fill = colored ? region[2] : '#fff';
@@ -142,6 +143,7 @@ const MATCH_THEMES = {
   numbers: { name: 'Số đếm', icon: '🔢', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] }
 };
 
+/** Initializes entertainment access, time limits, and game selection. */
 document.addEventListener('DOMContentLoaded', () => {
   const cfg = getEntertainmentConfig();
   const usage = getEntertainmentUsage();
@@ -150,12 +152,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const stage = document.querySelector('#gameStage');
   if (!gate || !games || !stage) return;
 
+  /** Shows a child-friendly notice dialog and wires its dismissal controls. */
   function showChildNotice(icon, title, message) {
     document.querySelector('.child-notice-backdrop')?.remove();
     const wrap = document.createElement('div');
     wrap.className = 'modal-backdrop child-notice-backdrop';
     wrap.innerHTML = `<section class="child-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="childNoticeTitle"><span aria-hidden="true">${icon}</span><h2 id="childNoticeTitle">${title}</h2><p>${message}</p><button class="btn" type="button">Con đã hiểu</button></section>`;
     document.body.appendChild(wrap);
+    /** Removes the notice dialog and its backdrop. */
     const close = () => wrap.remove();
     wrap.querySelector('button').onclick = close;
     wrap.onclick = e => {
@@ -163,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Explains to the child that entertainment has been hidden by a parent. */
   function showEntertainmentHiddenNotice() {
     showChildNotice(
       '🔒',
@@ -171,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
+  /** Explains to the child that today's entertainment time has expired. */
   function showTimeLimitNotice(limit) {
     showChildNotice(
       '⏰',
@@ -179,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
+  /** Locks game launch controls after the daily play-time allowance is reached. */
   function lockGamesForTime(limit) {
     games.classList.add('games-locked');
     gate.innerHTML = `<div class="locked-game quota-message">⏰<h2>Hôm nay bé đã dùng hết ${limit} phút giải trí</h2><p>Bé hãy nghỉ mắt và quay lại vào ngày mai, hoặc nhờ phụ huynh điều chỉnh trong Góc phụ huynh nhé.</p></div>`;
@@ -228,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   });
 
+  /** Renders the coloring-game gallery and binds its selection controls. */
   function coloringLibrary() {
     if (!cfg.coloring) return showChildNotice('🎨', 'Trò tô màu đang tạm ẩn', 'Phụ huynh đang tạm ẩn trò tô màu. Bé hãy hỏi bố mẹ nếu muốn chơi nhé.');
     stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><span class="game-tag">🎨 Tô màu theo số</span><h2>Chọn một cuộc phiêu lưu</h2><p>Chọn màu có số, rồi tìm đúng vùng mang số ấy trong tranh.</p><div class="template-grid">${Object.entries(COLORING_TEMPLATES).map(([k, t]) => `<button type="button" data-template="${k}" class="coloring-template-card"><div class="coloring-card-art">${renderColoringArtwork(k, t, true)}</div><div><span>${t.icon}</span><b>${t.name}</b><small>${t.regions.length} vùng đánh số</small></div></button>`).join('')}</div></div>`;
@@ -239,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Opens a coloring template and initializes its guided and free-paint tools. */
   function openColoring(key) {
     const t = COLORING_TEMPLATES[key];
     if (!t) return;
@@ -255,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const svgMatrix = svg.getScreenCTM();
     const svgPoint = svg.createSVGPoint();
 
+    /** Tests whether a screen-space point lies inside one of an SVG region's shapes. */
     function containsPoint(group, point) {
       return [...group.querySelectorAll('path,rect,circle,ellipse')].some(shape => {
         const localPoint = point.matrixTransform(shape.getScreenCTM().inverse());
@@ -331,6 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
       stage.querySelectorAll('.paint-region').forEach(y => y.classList.remove('expected-target'));
     };
 
+    /** Applies the selected color to a region and updates progress and rewards. */
     function paintRegion(group) {
       if (activeMode === 'guided' && selectedNumber !== +group.dataset.regionNumber) {
         group.classList.add('paint-wrong');
@@ -398,6 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Renders the Pikachu matching-game gallery and difficulty selector. */
   function matchingLibrary() {
     if (!cfg.connect) return showChildNotice('🧩', 'Trò nối hình đang tạm ẩn', 'Phụ huynh đang tạm ẩn trò nối hình. Bé hãy hỏi bố mẹ nếu muốn chơi nhé.');
     stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><span class="game-tag">🧩 Luật Pikachu</span><h2>Chọn bộ hình để nối</h2><p>Nối hai hình giống nhau bằng tối đa 3 đoạn thẳng. Đường nối không được đi xuyên qua ô còn hình.</p><div class="match-controls"><label for="matchLevel">Độ khó<select id="matchLevel"><option value="4">Dễ · 4 cặp</option><option value="6" selected>Vừa · 6 cặp</option><option value="8">Khó · 8 cặp</option><option value="12">Siêu khó · 12 cặp</option></select></label></div><div class="template-grid match-themes">${Object.entries(MATCH_THEMES).map(([k, t]) => `<button type="button" data-theme="${k}"><span>${t.icon}</span><b>${t.name}</b><small>${t.items.length} hình</small></button>`).join('')}</div></div>`;
@@ -409,6 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Creates a matching board and initializes the path-finding game state. */
   function openMatching(key, count) {
     const theme = MATCH_THEMES[key];
     if (!theme) return;
@@ -430,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { row: 0, column: -1 }
     ];
 
+    /** Finds a clear board path that uses no more than two turns. */
     function findPath(start, end) {
       const startRow = start.row + 1;
       const startColumn = start.column + 1;
@@ -463,6 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return null;
     }
 
+    /** Checks whether any remaining identical tile pair can still be connected. */
     function hasAvailablePair() {
       const positionsByIcon = new Map();
       board.forEach((line, row) => line.forEach((icon, column) => {
@@ -480,6 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    /** Reorders unmatched tiles until the board has a playable pair. */
     function shuffleRemaining() {
       const active = [];
       const values = [];
@@ -507,6 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const boardElement = stage.querySelector('.pikachu-board');
     const pathOverlay = stage.querySelector('.pikachu-path-overlay');
 
+    /** Draws the selected tile connection over the matching board. */
     function drawPath(path) {
       const overlayRect = pathOverlay.getBoundingClientRect();
       const boardRect = boardElement.getBoundingClientRect();
@@ -536,11 +553,13 @@ document.addEventListener('DOMContentLoaded', () => {
       pathOverlay.innerHTML = `<path class="pikachu-path" d="M ${points.join(' L ')}"/>`;
     }
 
+    /** Clears the currently selected tile. */
     function clearSelection() {
       if (first) first.classList.remove('selected');
       first = null;
     }
 
+    /** Counts straight segments in a path, including turns between directions. */
     function segmentCount(path) {
       let segments = 0;
       let previousDirection = '';
@@ -555,6 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return segments;
     }
 
+    /** Selects a tile and resolves a valid matching pair when possible. */
     function selectTile(tile) {
       if (busy || tile.disabled) return;
       if (!first) {
@@ -637,6 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Runs the color-recognition quiz and updates feedback between questions. */
   function colorQuiz() {
     const colors = [
       ['red', '#ef4444'],
@@ -652,6 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     stage.innerHTML = `<div class="play-panel color-game"><button class="close-game">×</button><h2>🌈 Săn màu tiếng Anh</h2><p>Chọn ô màu đúng với từ bên dưới.</p><div id="colorWord" class="color-word"></div><div id="colorChoices" class="color-choices"></div><p id="colorScore">Điểm: 0/${rounds.length}</p></div>`;
 
+    /** Displays the current color question or the completed-quiz result. */
     function show() {
       if (i >= rounds.length) {
         stage.querySelector('#colorWord').textContent = '🎉 Hoàn thành!';

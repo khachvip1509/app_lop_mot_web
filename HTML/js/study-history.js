@@ -1,12 +1,14 @@
 const subjectNames = { math: 'Toán', vi: 'Tiếng Việt', en: 'Tiếng Anh', iq: 'IQ' };
 const subjectFiles = { math: 'math.html', vi: 'vietnamese.html', en: 'english.html', iq: 'iq.html' };
 
+/** Formats seconds as minutes and seconds for the study journal. */
 function fmt(s = 0) {
   const m = Math.floor(s / 60);
   const r = s % 60;
   return m ? `${m} phút ${r} giây` : `${r} giây`;
 }
 
+/** Escapes user-provided text before inserting it into HTML. */
 function esc(v = '') {
   return String(v).replace(/[&<>"']/g, x => ({
     '&': '&amp;',
@@ -17,6 +19,7 @@ function esc(v = '') {
   }[x]));
 }
 
+/** Initializes journal filters, summary, and attempt list. */
 document.addEventListener('DOMContentLoaded', () => {
   const d = typeof learningData === 'function' ? learningData() : { history: [] };
   const history = Array.isArray(d.history) ? d.history : [];
@@ -28,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!list || !summary) return;
 
+  /** Filters history by selected subject, date range, and topic search. */
   function filtered() {
     const now = Date.now();
     const rangeVal = range ? range.value : 'all';
@@ -43,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /** Rebuilds the journal summary and visible attempt cards. */
   function render() {
     const a = filtered();
     const questions = a.reduce((n, x) => n + (x.total || 0), 0);
@@ -60,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /** Opens a modal with the saved answers and explanations for one attempt. */
   function openAttempt(id) {
     const x = history.find(a => a.id === id);
     if (!x) return;
@@ -76,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }</div><div class="attempt-modal-actions"><a class="btn" href="${subjectFiles[x.subject] || 'math.html'}">🔁 Ôn lại môn này</a><button type="button" class="btn yellow" id="closeAttempt">Đóng</button></div>`;
 
     document.body.append(back, modal);
+    /** Removes the attempt modal and its backdrop. */
     const close = () => {
       back.remove();
       modal.remove();

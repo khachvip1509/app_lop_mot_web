@@ -1,8 +1,10 @@
+/** Sets up the parent PIN gate when the parent page is ready. */
 document.addEventListener('DOMContentLoaded', () => {
   const gate = document.querySelector('#parentGate');
   const content = document.querySelector('#parentContent');
   if (!gate || !content) return;
 
+  /** Unlocks the parent page after the configured PIN has been verified. */
   function unlock() {
     document.body.classList.remove('parent-locked');
     gate.remove();

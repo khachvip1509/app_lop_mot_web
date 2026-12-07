@@ -1,4 +1,6 @@
+/** Expands the existing math bank into deterministic practice variants. */
 (function () {
+  /** Hashes a string into a stable unsigned 32-bit seed. */
   function hash(s) {
     let h = 2166136261;
     for (let i = 0; i < s.length; i++) {
@@ -8,10 +10,12 @@
     return h >>> 0;
   }
 
+  /** Creates a repeatable pseudo-random number generator from a seed. */
   function rng(seed) {
     return () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   }
 
+  /** Returns a shuffled copy of an array using the supplied random source. */
   function shuffled(a, r) {
     a = [...a];
     for (let i = a.length - 1; i > 0; i--) {
@@ -21,6 +25,7 @@
     return a;
   }
 
+  /** Builds a fresh arithmetic variant while preserving a valid answer index. */
   function numericVariant(q, r, index) {
     const m = q.q && q.q.match(/^\s*(\d+)\s*([+\-])\s*(\d+)\s*=\s*\?/);
     if (!m) return null;
@@ -52,6 +57,7 @@
     };
   }
 
+  /** Clones and varies a bank question deterministically for one variant index. */
   function variant(base, i, key) {
     const r = rng(hash(key + '|' + i));
     const q = JSON.parse(JSON.stringify(base));
@@ -70,6 +76,7 @@
     return q;
   }
 
+  /** Replaces each topic's questions with the configured expanded variants. */
   function expand(bank) {
     Object.entries(bank || {}).forEach(([key, t]) => {
       if (!Array.isArray(t.questions) || !t.questions.length) return;
@@ -86,6 +93,7 @@
   expand(window.SUBJECT_BANK);
 })();
 
+/** Generates additional subject questions and assigns varied practice formats. */
 (function () {
   const TARGET_ADDED_PER_TOPIC = 1000;
   const IQ_ADDED_PER_TOPIC = {
@@ -105,10 +113,12 @@
     route: 12
   };
 
+  /** Builds a stable signature used to identify duplicate generated questions. */
   function normKey(q) {
     return `${q.type || 'choice'}::${String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim()}::${String(q.answer ?? q.ok ?? (Array.isArray(q.a) ? q.a[q.ok] : '') ?? '').toLowerCase().trim()}`;
   }
 
+  /** Assigns an alternate practice format to generated multiple-choice questions. */
   function varyGeneratedChoice(question, n, subject) {
     if (!Array.isArray(question.a) || !Number.isInteger(question.ok) || question.ok < 0 || question.ok >= question.a.length) return question;
     const mode = (n - 1) % 4;
@@ -145,6 +155,7 @@
     };
   }
 
+  /** Builds shuffled answer choices and returns the correct answer's index. */
   function makeChoices(correctVal, poolVals, count = 4) {
     const cleanCorrect = String(correctVal);
     const set = new Set([cleanCorrect]);
@@ -176,6 +187,7 @@
     return { a: arr, ok: arr.indexOf(cleanCorrect) };
   }
 
+  /** Generates a grade-one math question for the requested topic and index. */
   function genMathQuestion(topicKey, n) {
     if (topicKey === 'counting') {
       if (n % 3 === 0) {
@@ -324,6 +336,7 @@
     return { q: `[Bài toán #${n}] Lan có ${x} quyển vở, mua thêm ${y} quyển. Lan có tất cả?`, ...ch, ex: `${x} + ${y} = ${x + y} quyển vở.` };
   }
 
+  /** Generates a grade-one Vietnamese question for the requested topic and index. */
   function genVietnameseQuestion(topicKey, n) {
     const letters = [
       { ch: 'a', word: 'áo' }, { ch: 'ă', word: 'ăn' }, { ch: 'â', word: 'ấm' },
@@ -392,6 +405,7 @@
     return { q: `[Chủ đề ${topicKey} #${n}] Từ nào có âm đầu là "${item.ch}"?`, ...ch, ex: `"${item.word}" có âm đầu "${item.ch}".` };
   }
 
+  /** Generates a grade-one English question for the requested topic and index. */
   function genEnglishQuestion(topicKey, n) {
     const bankPairs = [
       { en: 'apple', vi: 'quả táo', emoji: '🍎' },
@@ -450,7 +464,9 @@
     return { q: `[English #${n}] "${p.en}" means...`, ...ch, ex: `"${p.en}" means ${p.vi}.` };
   }
 
+  /** Generates a grade-one IQ question for the requested topic and index. */
   function genIqQuestion(topicKey, n) {
+    /** Creates a multiple-choice IQ question with generated distractors. */
     const choice = (q, answer, distractors, ex) => ({
       q,
       ...makeChoices(answer, distractors),
@@ -743,10 +759,12 @@
     return null;
   }
 
+  /** Creates a multiple-choice question for the Đoàn Thị Điểm practice bank. */
   function dtdChoice(q, answer, distractors, ex) {
     return { q, ...makeChoices(String(answer), distractors.map(String)), ex };
   }
 
+  /** Produces four nearby quantity choices, keeping values within the lesson range. */
   function dtdQuantityChoices(answer, unit) {
     const values = new Set([answer]);
     for (const offset of [-1, 1, -2, 2, -3, 3]) {
@@ -757,6 +775,7 @@
     return [...values].map(value => `${value} ${unit}`);
   }
 
+  /** Generates a Đoàn Thị Điểm practice question for the requested topic and index. */
   function genDoanThiDiemQuestion(topicKey, n) {
     const prefix = '[Đoàn Thị Điểm - Luyện tập]';
     const mode = (n - 1) % 5;

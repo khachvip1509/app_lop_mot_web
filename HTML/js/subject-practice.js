@@ -1,3 +1,4 @@
+/** Initializes topic selection, practice sessions, and quiz interactions. */
 document.addEventListener('DOMContentLoaded', () => {
   const topics = window.SUBJECT_BANK || {};
   const subject = document.body.dataset.subject || 'vi';
@@ -18,15 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let answers = [];
   let visited = [];
 
+  /** Selects the first document element matching a CSS selector. */
   const $ = s => document.querySelector(s);
   const grid = $('#topicGrid');
 
+  /** Builds the comparison key used to identify duplicate questions. */
   function qSig(q) {
     const baseText = String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim();
     const ansText = String(q.answer ?? q.ok ?? (Array.isArray(q.a) ? q.a[q.ok] : '') ?? '').toLowerCase().trim();
     return `${q.type || 'choice'}::${baseText}::${ansText}`;
   }
 
+  /** Loads question signatures already shown during this browser session. */
   function getSeenSet() {
     try {
       const raw = JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]');
@@ -36,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /** Persists the signatures of questions selected for the current practice. */
   function markSeen(items) {
     try {
       const set = getSeenSet();
@@ -45,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  /** Removes duplicate questions while preserving their original order. */
   function dedupePool(list) {
     const map = new Map();
     list.forEach(item => {
@@ -54,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return [...map.values()];
   }
 
+  /** Returns a deduplicated list containing questions from every topic. */
   const all = () => {
     const raw = Object.values(topics).flatMap(t =>
       (t.questions || []).map(q => ({ ...q, topic: t.name, school: t.school }))
@@ -126,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /** Randomly reorders an array in place and returns it. */
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -134,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return a;
   }
 
+  /** Normalizes answer text for case- and punctuation-insensitive comparison. */
   function normalize(s = '') {
     return String(s)
       .toLowerCase()
@@ -142,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/\s+/g, ' ');
   }
 
+  /** Reads text aloud with the requested language and child-friendly pacing. */
   function speak(text, lang) {
     try {
       if (!('speechSynthesis' in window)) return;
@@ -154,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  /** Plays a short success or retry tone using the Web Audio API. */
   function sound(ok) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -171,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  /** Starts or restarts the practice countdown and its expiration handler. */
   function startTimer() {
     clearInterval(timer);
     remaining = examMode ? 900 : +($('#timeLimit')?.value || 0);
@@ -187,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /** Updates the countdown display and its low-time warning style. */
   function updateTimer() {
     const e = $('#countdown');
     if (!e) return;
@@ -197,6 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.classList.toggle('timer-danger', remaining > 0 && remaining <= 60);
   }
 
+  /** Selects unseen unique questions, resetting the seen set when necessary. */
   function pickNonDuplicatePool(rawPool, needed) {
     const uniquePool = dedupePool(rawPool);
     const seen = getSeenSet();
@@ -209,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return fresh.slice(0, Math.min(needed, fresh.length));
   }
 
+  /** Builds a practice session from the selected topic or exam bank. */
   function build() {
     const reqCount = examMode ? 20 : +($('#questionCount')?.value || 10);
     const rawPool = examMode
@@ -260,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (session.length) render();
   }
 
+  /** Renders shared question metadata and clears feedback from the previous item. */
   function base(q) {
     answered = answers[idx] !== null;
     visited[idx] = true;
@@ -288,6 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('#bankOptions')) $('#bankOptions').innerHTML = '';
   }
 
+  /** Renders question navigation and binds buttons for changing the active item. */
   function renderNavigator() {
     const nav = $('#questionNavigator');
     if (!nav) return;
@@ -307,6 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /** Saves the selected answer and refreshes the question navigator. */
   function remember(correct, value) {
     const q = session[idx];
     const fallbackCorrect =
@@ -323,6 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderNavigator();
   }
 
+  /** Restores the saved state of the active question after it is revisited. */
   function restoreAnswer(q) {
     const a = answers[idx];
     if (!a) return;
@@ -336,6 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('#nextQuestion')) $('#nextQuestion').hidden = false;
   }
 
+  /** Renders the active question using its matching interaction type. */
   function render() {
     const q = session[idx];
     if (!q) return;
@@ -392,6 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
     restoreAnswer(q);
   }
 
+  /** Applies answer feedback, score updates, and wrong-answer tracking. */
   function done(q, ok) {
     if (answered) return;
     answered = true;
@@ -419,6 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('#nextQuestion')) $('#nextQuestion').hidden = false;
   }
 
+  /** Evaluates a selected choice and highlights the selected and correct options. */
   function judgeChoice(q, i, b) {
     if (answered) return;
     const picked = q.pairs?.[i];
@@ -442,6 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
     done(q, ok);
   }
 
+  /** Normalizes and checks typed answers, including dictation and fill-in questions. */
   function judgeText(q) {
     if (answered) return;
     const input = $('#textAnswer');
@@ -461,12 +484,14 @@ document.addEventListener('DOMContentLoaded', () => {
     done(q, ok);
   }
 
+  /** Initializes the drag-and-drop or tap-to-order interaction for a question. */
   function setupOrder(q) {
     let selectedWords = [];
     const pool = $('.word-pool');
     const zone = $('#sentenceZone');
     if (!pool || !zone) return;
 
+    /** Rebuilds the selected-word area and restores its removal handlers. */
     function redraw() {
       zone.innerHTML = selectedWords.length
         ? selectedWords.map((w, i) => `<button type="button" class="word-chip selected" data-i="${i}">${w}</button>`).join('')
@@ -487,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    /** Binds click and drag behavior to a word available for ordering. */
     function bind(b) {
       b.onclick = () => {
         selectedWords.push(b.dataset.word);
@@ -525,6 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Initializes the drag-and-drop or tap-to-connect matching interaction. */
   function setupMatch(q) {
     let left = null;
     const matches = {};
@@ -536,6 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
     svg.classList.add('match-lines');
     board.appendChild(svg);
 
+    /** Redraws SVG connection lines for the current matching selections. */
     function draw() {
       svg.innerHTML = '';
       const br = board.getBoundingClientRect();
@@ -560,6 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    /** Compares a selected matching pair with the question's expected pair. */
     function isMatchCorrect(leftKey, rightKey) {
       const expected = q.pairs[Number(leftKey)]?.[1];
       const selected = q.pairs[Number(rightKey)]?.[1];
@@ -567,6 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return expected.trim().replace(/\s+/g, ' ') === selected.trim().replace(/\s+/g, ' ');
     }
 
+    /** Adds or replaces a match and refreshes the board's connection lines. */
     function connect(leftKey, rightKey) {
       if (checked || leftKey === null || leftKey === '' || !q.pairs[Number(leftKey)] || !q.pairs[Number(rightKey)]) return;
       Object.keys(matches).forEach(key => {
@@ -633,6 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Ends the active session and records its results, including timeouts. */
   function finish(timeout = false) {
     clearInterval(timer);
     if (!session.length) return;
@@ -683,6 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  /** Builds and starts a practice, mixed-exam, or school-specific exam session. */
   function launchSession(isExam = false, forDoanThiDiem = false) {
     examMode = isExam;
     examSchoolMode = forDoanThiDiem;

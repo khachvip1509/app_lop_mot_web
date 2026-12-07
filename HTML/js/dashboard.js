@@ -1,12 +1,23 @@
 const labels = { math: 'Toán', vi: 'Tiếng Việt', en: 'Tiếng Anh', iq: 'IQ' };
 const files = { math: 'math.html', vi: 'vietnamese.html', en: 'english.html', iq: 'iq.html' };
 
+/**
+ * Formats a duration in seconds as a localized minutes-and-seconds string.
+ * @param {number} [s=0] Duration in seconds.
+ * @returns {string} The formatted duration.
+ */
 function formatTime(s = 0) {
   const m = Math.floor(s / 60);
   const r = s % 60;
   return m ? `${m} phút ${r} giây` : `${r} giây`;
 }
 
+/**
+ * Calculates attempt count, answer accuracy, and study time for one subject.
+ * @param {Array<{subject: string, total: number, correct: number, duration: number}>} h Learning history.
+ * @param {string} k Subject key.
+ * @returns {{attempts: number, total: number, correct: number, rate: number, time: number}} Subject statistics.
+ */
 function subjectStats(h, k) {
   const a = h.filter(x => x.subject === k);
   const total = a.reduce((n, x) => n + x.total, 0);
@@ -20,6 +31,11 @@ function subjectStats(h, k) {
   };
 }
 
+/**
+ * Escapes text for safe insertion into an HTML string.
+ * @param {*} v Value to escape.
+ * @returns {string} HTML-escaped text.
+ */
 function esc(v = '') {
   return String(v).replace(/[&<>"']/g, x => ({
     '&': '&amp;',
@@ -30,6 +46,11 @@ function esc(v = '') {
   }[x]));
 }
 
+/**
+ * Opens a modal containing the saved answers and explanations for an attempt.
+ * @param {number|string} id Attempt identifier from the learning history.
+ * @returns {void}
+ */
 function openAttemptDetails(id) {
   const d = learningData();
   const x = d.history.find(a => a.id === id);
@@ -45,6 +66,10 @@ function openAttemptDetails(id) {
       : '<div class="legacy-attempt">Lần thi cũ chưa lưu chi tiết từng câu. Các lần thi từ V9 trở đi có đầy đủ.</div>'
   }</div><div class="attempt-modal-actions"><a class="btn" href="${files[x.subject]}">Ôn topic này</a><button class="btn yellow" id="closeAttempt">Đóng</button></div>`;
   document.body.append(back, modal);
+  /**
+   * Removes the attempt modal and its backdrop from the page.
+   * @returns {void}
+   */
   const close = () => {
     back.remove();
     modal.remove();
@@ -54,6 +79,10 @@ function openAttemptDetails(id) {
   modal.querySelector('#closeAttempt').onclick = close;
 }
 
+/**
+ * Renders the learner's level, achievements, overall progress, and subject stats.
+ * @returns {void}
+ */
 function renderAchievements() {
   const el = document.querySelector('#achievementApp');
   if (!el) return;
@@ -75,6 +104,10 @@ function renderAchievements() {
   }).join('')}</div>`;
 }
 
+/**
+ * Renders parent controls, learning summaries, recommendations, and attempt history.
+ * @returns {void}
+ */
 function renderParent() {
   const el = document.querySelector('#parentApp');
   if (!el) return;
@@ -143,6 +176,10 @@ function renderParent() {
   };
 }
 
+/**
+ * Renders the wrong-answer review flow for the requested subject.
+ * @returns {void}
+ */
 function renderWrong() {
   const el = document.querySelector('#wrongReviewApp');
   if (!el) return;
@@ -160,6 +197,10 @@ function renderWrong() {
     return;
   }
 
+  /**
+   * Renders the current review question, completion result, or unsupported-question fallback.
+   * @returns {void}
+   */
   function show() {
     if (i >= items.length) {
       el.innerHTML = `<div class="result-card"><span class="result-emoji">🏆</span><h2>Hoàn thành</h2><p>Sửa đúng ${score}/${items.length} câu.</p><button class="btn" onclick="location.reload()">Ôn phần còn lại</button></div>`;
@@ -207,8 +248,14 @@ function renderWrong() {
   show();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+/**
+ * Initializes every dashboard view present on the current page.
+ * @returns {void}
+ */
+function initializeDashboard() {
   renderAchievements();
   renderParent();
   renderWrong();
-});
+}
+
+document.addEventListener('DOMContentLoaded', initializeDashboard);

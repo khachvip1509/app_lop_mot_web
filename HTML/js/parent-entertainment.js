@@ -1,3 +1,4 @@
+/** Adds parent controls for entertainment settings once the dashboard is rendered. */
 document.addEventListener('DOMContentLoaded', () => {
   let tries = 0;
   const timer = setInterval(() => {

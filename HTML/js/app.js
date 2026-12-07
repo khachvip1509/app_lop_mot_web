@@ -1,3 +1,4 @@
+/** Loads saved learner state and fills in defaults for missing values. */
 function state() {
   return Object.assign(
     { stars: 120, badges: 3, streak: 5, scores: { math: 65, vi: 45, en: 30, iq: 55 } },
@@ -5,10 +6,12 @@ function state() {
   );
 }
 
+/** Persists the learner state object in local storage. */
 function save(s) {
   localStorage.setItem('hocvui_state', JSON.stringify(s));
 }
 
+/** Updates visible star counters from the saved learner state. */
 function updateUI() {
   const s = state();
   document.querySelectorAll('[data-stars]').forEach(x => {
@@ -16,6 +19,7 @@ function updateUI() {
   });
 }
 
+/** Displays a short confetti animation after a successful activity. */
 function confetti() {
   for (let i = 0; i < 25; i++) {
     const c = document.createElement('i');
@@ -30,6 +34,7 @@ function confetti() {
 
 document.addEventListener('DOMContentLoaded', updateUI);
 
+/** Initializes the responsive navigation menu and closes it after navigation. */
 document.addEventListener('DOMContentLoaded', () => {
   const menu = document.querySelector('.menu');
   const links = document.querySelector('.links');
@@ -47,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+/** Reads learning history and fills in defaults for older saved records. */
 window.learningData = () => {
   const d = JSON.parse(
     localStorage.getItem('hocvui_learning') ||
@@ -60,8 +66,10 @@ window.learningData = () => {
   return d;
 };
 
+/** Saves the complete learning history and profile data. */
 window.saveLearningData = d => localStorage.setItem('hocvui_learning', JSON.stringify(d));
 
+/** Records a completed attempt and adds newly missed questions to review lists. */
 window.recordAttempt = function (subject, topic, total, correct, duration, wrong = [], questions = []) {
   const d = learningData();
   d.wrongArchive = d.wrongArchive || {};
@@ -88,6 +96,7 @@ window.recordAttempt = function (subject, topic, total, correct, duration, wrong
   saveLearningData(d);
 };
 
+/** Updates a missed question's review streak and archives it when mastered. */
 window.markWrongReview = function (subject, q, isCorrect) {
   const d = learningData();
   d.wrongArchive = d.wrongArchive || {};
@@ -111,6 +120,7 @@ window.markWrongReview = function (subject, q, isCorrect) {
   return item.reviewCorrect || 0;
 };
 
+/** Displays the saved learner name and avatar in profile controls. */
 function initProfile() {
   const d = learningData();
   const s = state();
@@ -122,6 +132,7 @@ function initProfile() {
   });
 }
 
+/** Opens the profile editor and saves profile changes from the modal. */
 function openProfile() {
   const d = learningData();
   const back = document.createElement('div');
@@ -132,6 +143,7 @@ function openProfile() {
   box.querySelector('#profileName').value = d.profile.name;
   document.body.append(back, box);
 
+  /** Removes the profile editor and its backdrop. */
   const close = () => {
     back.remove();
     box.remove();
@@ -167,20 +179,26 @@ function openProfile() {
 }
 
 document.addEventListener('DOMContentLoaded', initProfile);
+/** Refreshes profile details when another tab changes learning data. */
 window.addEventListener('storage', e => {
   if (e.key === 'hocvui_learning' || e.key === null) initProfile();
 });
 
+/** Loads parent-configured entertainment availability and daily limits. */
 window.getEntertainmentConfig = () =>
   Object.assign(
     { enabled: true, coloring: true, connect: true, dailyMinutes: 20 },
     JSON.parse(localStorage.getItem('hocvui_entertainment') || '{}')
   );
+/** Persists parent-configured entertainment options. */
 window.saveEntertainmentConfig = c => localStorage.setItem('hocvui_entertainment', JSON.stringify(c));
+
+/** Returns today's entertainment usage, ignoring records from earlier dates. */
 window.getEntertainmentUsage = () => {
   const key = new Date().toISOString().slice(0, 10);
   const raw = JSON.parse(localStorage.getItem('hocvui_ent_usage') || '{}');
   return { key, minutes: raw.key === key ? (raw.minutes || 0) : 0 };
 };
+/** Saves today's accumulated entertainment minutes. */
 window.saveEntertainmentUsage = minutes =>
   localStorage.setItem('hocvui_ent_usage', JSON.stringify({ key: new Date().toISOString().slice(0, 10), minutes }));

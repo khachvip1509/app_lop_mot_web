@@ -182,10 +182,12 @@ let currentTopic = 'animals';
 let currentPage = 0;
 let currentQuestions = [];
 
+/** Removes Vietnamese diacritics and normalizes text for search matching. */
 function normalizeSearchText(text) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLocaleLowerCase('vi-VN');
 }
 
+/** Returns the available question count for a topic. */
 function getQuestionCount(topicId) {
   const topic = factBanks[topicId];
   return topic
@@ -193,6 +195,7 @@ function getQuestionCount(topicId) {
     : questionCountPerTopic;
 }
 
+/** Creates grade-specific prompt builders for fact-based riddle clues. */
 function getFactQuestionStyles(grade) {
   const promptsByGrade = [
     ['Em nhìn các dấu hiệu quen thuộc nhé:', 'Đố em gọi đúng tên:', 'Hãy đoán xem đó là gì:', 'Nghe và quan sát gợi ý:', 'Câu đố nhỏ dành cho em:'],
@@ -208,6 +211,7 @@ function getFactQuestionStyles(grade) {
   return promptsByGrade[grade - 1].map(prompt => (clues, ask) => `${prompt} ${clues} ${ask}`);
 }
 
+/** Builds unique questions from the clue bank for a grade and topic. */
 function generateFactQuestions(grade, topicId) {
   const topic = factBanks[topicId];
   const styles = getFactQuestionStyles(grade);
@@ -229,6 +233,7 @@ function generateFactQuestions(grade, topicId) {
   return validateQuestionSet(questions, grade, topicId);
 }
 
+/** Expands parameterized riddle templates into a validated question set. */
 function generateParameterizedQuestions(grade, generators, topicId, valueOffset = 0) {
   const questions = [];
   const gradePrompts = [
@@ -249,6 +254,7 @@ function generateParameterizedQuestions(grade, generators, topicId, valueOffset 
   return validateQuestionSet(questions, grade, topicId);
 }
 
+/** Ensures a generated question set has the expected count and no duplicates. */
 function validateQuestionSet(questions, grade, topicId) {
   const expectedCount = getQuestionCount(topicId);
   const uniqueQuestions = new Set(questions.map(item => item.question));
@@ -258,6 +264,7 @@ function validateQuestionSet(questions, grade, topicId) {
   return questions;
 }
 
+/** Selects the appropriate question generator for a grade and topic. */
 function generateQuestions(grade, topicId) {
   if (factBanks[topicId]) return generateFactQuestions(grade, topicId);
   if (topicId === 'tricks') return generateParameterizedQuestions(grade, trickTemplates, topicId, grade - 1);
@@ -269,6 +276,7 @@ function generateQuestions(grade, topicId) {
   throw new Error(`Không tìm thấy chủ đề câu đố: ${topicId}`);
 }
 
+/** Filters, paginates, and renders the current riddle questions. */
 function renderQuestions() {
   const topic = topics.find(item => item.id === currentTopic);
   const questionCount = getQuestionCount(currentTopic);
