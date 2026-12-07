@@ -146,9 +146,12 @@ function renderParent() {
 function renderWrong() {
   const el = document.querySelector('#wrongReviewApp');
   if (!el) return;
-  const subject = new URLSearchParams(location.search).get('subject') || 'math';
+  const requestedSubject = new URLSearchParams(location.search).get('subject') || 'math';
+  const normalizedSubject = requestedSubject === 'english' ? 'en' : requestedSubject;
+  const subject = Object.prototype.hasOwnProperty.call(files, normalizedSubject) ? normalizedSubject : 'math';
   const d = learningData();
-  const items = [...(d.wrong[subject] || [])];
+  const dataSubject = requestedSubject === 'english' && Array.isArray(d.wrong.english) ? 'english' : subject;
+  const items = [...(d.wrong[dataSubject] || [])];
   let i = 0;
   let score = 0;
 
@@ -183,13 +186,13 @@ function renderWrong() {
         if (n === q.ok) {
           b.classList.add('correct');
           score++;
-          const streak = markWrongReview(subject, q.q, true);
+          const streak = markWrongReview(dataSubject, q.q, true);
           el.querySelector('.quiz-feedback').textContent = streak >= 2 ? '🎉 Đã nắm vững!' : '✅ Đúng! Cần đúng thêm 1 lần.';
           confetti();
         } else {
           b.classList.add('wrong');
           buttons[q.ok].classList.add('correct');
-          markWrongReview(subject, q.q, false);
+          markWrongReview(dataSubject, q.q, false);
           el.querySelector('.quiz-feedback').textContent = 'Mình xem lại nhé!';
         }
         el.querySelector('.explanation').textContent = '💡 ' + (q.ex || '');
