@@ -3,7 +3,8 @@ const SUBJECT_PAGE_KEYS = {
   'math.html': 'math',
   'vietnamese.html': 'vi',
   'english.html': 'english',
-  'iq.html': 'iq'
+  'iq.html': 'iq',
+  'music.html': 'music'
 };
 
 /** Loads parent-configured subject and topic visibility, defaulting to visible. */

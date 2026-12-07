@@ -10,24 +10,7 @@
 </head>
 
 <body>
-  <header class="header">
-    <div class="container nav">
-      <a class="logo" href="../index.html"><b>★</b>Học Vui Lớp 1</a>
-      <nav class="links">
-        <a href="../index.html">Trang chủ</a>
-        <a href="math.html">Toán</a>
-        <a href="vietnamese.html">Tiếng Việt</a>
-        <a href="english.html">Tiếng Anh</a>
-        <a href="iq.html">IQ</a>
-        <a href="riddles.html">Câu đố</a>
-        <a href="entertainment.html">Giải trí</a>
-        <a class="active" href="achievements.html">Thành tích</a>
-        <a href="parent.html">Góc phụ huynh</a>
-      </nav>
-      <div class="profile-pill">⭐ <span data-stars>120</span></div>
-      <button class="menu" type="button" aria-label="Mở menu">☰</button>
-    </div>
-  </header>
+
   <main>
     <section class="page-hero">
       <div class="container">
@@ -39,31 +22,40 @@
     <section class="section">
       <div class="container" id="achievementApp"></div>
     </section>
+    <section class="section soft" id="studyJournal">
+      <div class="container">
+        <div class="heading">
+          <small>NHẬT KÝ HỌC</small>
+          <h2>Xem lại hành trình ôn tập</h2>
+          <p>Lọc theo môn, thời gian hoặc topic; mở từng lần ôn để xem đáp án và lời giải.</p>
+        </div>
+        <div class="history-toolbar">
+          <label>Môn học<select id="historySubject">
+            <option value="all">Tất cả</option>
+            <option value="math">Toán</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="iq">IQ</option>
+          </select></label>
+          <label>Thời gian<select id="historyRange">
+            <option value="all">Toàn bộ</option>
+            <option value="today">Hôm nay</option>
+            <option value="7">7 ngày</option>
+            <option value="30">30 ngày</option>
+          </select></label>
+          <label>Tìm topic<input id="historySearch" placeholder="Ví dụ: Cộng trong phạm vi 10"></label>
+        </div>
+        <div id="historySummary"></div>
+        <div id="historyList"></div>
+      </div>
+    </section>
   </main>
-  <footer class="footer">
-    <div class="container footer-grid">
-      <div>
-        <a class="logo" href="../index.html"><b>★</b>Học Vui Lớp 1</a>
-        <p>Học vui, tiến bộ mỗi ngày.</p>
-      </div>
-      <div>
-        <b>Môn học</b>
-        <a href="math.html">Toán</a>
-        <a href="vietnamese.html">Tiếng Việt</a>
-        <a href="english.html">Tiếng Anh</a>
-        <a href="iq.html">IQ</a>
-      </div>
-      <div>
-        <b>Gia đình</b>
-        <a href="entertainment.html">Giải trí</a>
-        <a href="achievements.html">Thành tích</a>
-        <a href="study-history.html">Nhật ký học</a>
-        <a href="parent.html">Góc phụ huynh</a>
-      </div>
-    </div>
-  </footer>
+
+  <script src="../js/shared-header.js"></script>
+  <script src="../js/shared-footer.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/dashboard.js"></script>
+  <script src="../js/study-history.js"></script>
 </body>
 
 </html>
