@@ -35,7 +35,7 @@ window.learningData = () => {
     localStorage.getItem('hocvui_learning') ||
       '{"profile":{"name":"Bé An","avatar":""},"history":[],"wrong":{},"wrongArchive":{},"masteredWrong":{}}'
   );
-  d.profile = d.profile || { name: 'Bé An', avatar: '' };
+  d.profile = Object.assign({ name: 'Bé An', avatar: '' }, d.profile);
   d.history = d.history || [];
   d.wrong = d.wrong || {};
   d.wrongArchive = d.wrongArchive || {};
@@ -98,7 +98,8 @@ function initProfile() {
   const d = learningData();
   const s = state();
   document.querySelectorAll('.profile-pill').forEach(p => {
-    p.innerHTML = `<span class="nav-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</span><span class="nav-name">${d.profile.name}</span> · ⭐ <span data-stars>${s.stars}</span>`;
+    p.innerHTML = `<span class="nav-avatar">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</span><span class="nav-name"></span> · ⭐ <span data-stars>${s.stars}</span>`;
+    p.querySelector('.nav-name').textContent = d.profile.name;
     p.style.cursor = 'pointer';
     p.onclick = openProfile;
   });
@@ -110,7 +111,8 @@ function openProfile() {
   const box = document.createElement('div');
   back.className = 'modal-backdrop';
   box.className = 'profile-modal';
-  box.innerHTML = `<button class="modal-close">×</button><h2>👋 Hồ sơ của Bé</h2><div class="avatar-preview">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</div><label>Tên hiển thị<input id="profileName" value="${d.profile.name}"></label><label class="upload-label">📷 Chọn ảnh đại diện<input type="file" id="avatarFile" accept="image/*"></label><small>Ảnh được lưu trên thiết bị, không tải lên máy chủ.</small><button class="btn" id="saveProfile">Lưu hồ sơ</button>`;
+  box.innerHTML = `<button class="modal-close">×</button><h2>👋 Hồ sơ của Bé</h2><div class="avatar-preview">${d.profile.avatar ? `<img src="${d.profile.avatar}" alt="">` : '👧'}</div><label>Tên hiển thị<input id="profileName"></label><label class="upload-label">📷 Chọn ảnh đại diện<input type="file" id="avatarFile" accept="image/*"></label><small>Ảnh được lưu trên thiết bị, không tải lên máy chủ.</small><button class="btn" id="saveProfile">Lưu hồ sơ</button>`;
+  box.querySelector('#profileName').value = d.profile.name;
   document.body.append(back, box);
 
   const close = () => {
@@ -138,15 +140,19 @@ function openProfile() {
   };
 
   box.querySelector('#saveProfile').onclick = () => {
-    d.profile.name = box.querySelector('#profileName').value.trim() || 'Bé An';
-    d.profile.avatar = avatar;
-    saveLearningData(d);
+    const latest = learningData();
+    latest.profile.name = box.querySelector('#profileName').value.trim() || 'Bé An';
+    latest.profile.avatar = avatar;
+    saveLearningData(latest);
     close();
     initProfile();
   };
 }
 
 document.addEventListener('DOMContentLoaded', initProfile);
+window.addEventListener('storage', e => {
+  if (e.key === 'hocvui_learning' || e.key === null) initProfile();
+});
 
 window.getEntertainmentConfig = () =>
   Object.assign(

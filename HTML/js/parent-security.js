@@ -7,12 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.remove('parent-locked');
     gate.remove();
     content.hidden = false;
-    sessionStorage.setItem('hocvui_parent_ok', '1');
-  }
-
-  if (sessionStorage.getItem('hocvui_parent_ok') === '1') {
-    unlock();
-    return;
   }
 
   content.hidden = true;

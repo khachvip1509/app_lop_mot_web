@@ -135,8 +135,9 @@ function renderParent() {
 
   document.querySelector('#clearHistory').onclick = () => {
     if (confirm('Xóa toàn bộ lịch sử?')) {
-      d.history = [];
-      saveLearningData(d);
+      const latest = learningData();
+      latest.history = [];
+      saveLearningData(latest);
       renderParent();
     }
   };
