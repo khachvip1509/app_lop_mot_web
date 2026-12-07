@@ -2032,15 +2032,22 @@ button, input, select {
   text-align: left !important;
 }
 
-.coloring-template-card > img {
-  display: block;
-  width: 100%;
-  height: 185px;
-  object-fit: cover;
-  background: #f3f4f8;
+.coloring-card-art {
+  padding: 10px 10px 0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.9), transparent 35%),
+    linear-gradient(145deg, #fff4d9, #e8f7ff);
 }
 
-.coloring-template-card > div {
+.color-preview-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 15px 15px 0 0;
+}
+
+.coloring-template-card > div:not(.coloring-card-art) {
   display: grid;
   grid-template-columns: 42px 1fr;
   align-items: center;
@@ -2067,24 +2074,39 @@ button, input, select {
 .palette button.selected { box-shadow: 0 0 0 4px var(--purple); transform: scale(1.08); }
 
 .color-legend { display: grid; gap: 6px; max-height: 250px; overflow: auto; }
-.color-legend > div { display: grid; grid-template-columns: 22px 1fr 22px; gap: 7px; align-items: center; padding: 7px; border-radius: 9px; background: #fff; font-size: 12px; }
-.color-legend i { width: 18px; height: 18px; border-radius: 5px; background: var(--legend); border: 1px solid #d5d7e0; }
+.color-legend > div { display: grid; grid-template-columns: 24px 1fr 22px; gap: 7px; align-items: center; padding: 7px; border-radius: 9px; background: #fff; font-size: 12px; transition: background 0.18s, transform 0.18s; }
+.color-legend i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--legend); border: 1px solid #cbd2df; color: #293247; font-size: 11px; font-style: normal; font-weight: 1000; text-shadow: 0 1px 2px #fff, 1px 0 2px #fff, -1px 0 2px #fff; }
 .color-legend > div.done { background: #e8fff5; color: #118456; }
+.color-legend > div.region-hover { transform: translateX(3px); box-shadow: 0 0 0 2px #9e95ff; }
 
 .canvas-wrap { padding: 12px; border-radius: 22px; background: #fff; }
 .reference-panel { margin-bottom: 18px; border: 2px solid #e8e4ff; border-radius: 20px; overflow: hidden; background: #fff; }
 .reference-title { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: #f7f5ff; font-size: 13px; font-weight: 900; color: #5a4ec2; }
 .reference-title button { border: 0; border-radius: 9px; padding: 7px 11px; background: #fff; color: var(--purple); font-weight: 900; cursor: pointer; }
-.reference-panel img { display: block; width: 100%; max-height: 500px; object-fit: contain; background: #f8f8fb; }
+.reference-art { padding: 12px; background: linear-gradient(145deg, #fffaf0, #f1f8ff); }
 .paint-title { margin: 12px 0 8px; padding: 10px 14px; border-radius: 12px; background: var(--purple-soft); color: #5d50c8; font-weight: 900; }
-.color-picture.detailed { display: block; width: 100%; min-height: 420px; border: 2px solid #e6e8f0; border-radius: 18px; background: #fff; }
+.color-picture.detailed { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border: 2px solid #e6e8f0; border-radius: 18px; background: linear-gradient(180deg, #fffefa, #f8fbff); overflow: visible; }
+.artwork-paper { fill: rgba(255, 255, 255, 0.72); stroke: #e7eaf1; stroke-width: 4; }
 
-.paint-region path, .paint-region rect, .paint-region circle, .paint-region ellipse { fill: #fff; stroke: #30364d; stroke-width: 4; cursor: pointer; vector-effect: non-scaling-stroke; transition: fill 0.16s; }
-.paint-region:hover path, .paint-region:hover rect, .paint-region:hover circle, .paint-region:hover ellipse { stroke: var(--purple); stroke-width: 6; }
-.paint-region text { display: none !important; }
+.paint-region path, .paint-region rect, .paint-region circle, .paint-region ellipse { fill: var(--paint-fill, #fff); stroke: #596579; stroke-width: 3.5; stroke-linejoin: round; cursor: pointer; vector-effect: non-scaling-stroke; transition: fill 0.16s, stroke 0.16s; }
+.paint-region:hover path, .paint-region:hover rect, .paint-region:hover circle, .paint-region:hover ellipse,
+.paint-region.expected-target path, .paint-region.expected-target rect, .paint-region.expected-target circle, .paint-region.expected-target ellipse { stroke: #7765e8; stroke-width: 6; }
+.paint-region:focus-visible { outline: none; }
+.paint-region:focus-visible path, .paint-region:focus-visible rect, .paint-region:focus-visible circle, .paint-region:focus-visible ellipse { stroke: #3226a8; stroke-width: 7; }
+.paint-number { fill: #273248; stroke: rgba(255, 255, 255, 0.94); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; font-size: 23px; font-weight: 1000; text-anchor: middle; dominant-baseline: central; pointer-events: none; user-select: none; }
+.paint-decor { fill: none; stroke: #55647a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.88; pointer-events: none; }
+.paint-decor .fish-pupil { fill: #43536b; stroke: none; }
+.color-preview-art .paint-region path,
+.color-preview-art .paint-region rect,
+.color-preview-art .paint-region circle,
+.color-preview-art .paint-region ellipse { stroke-width: 2.5; }
 .paint-region.paint-wrong { animation: paintShake 0.35s; }
 @keyframes paintShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
+.palette button span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; color: #263248; font-size: 12px; font-weight: 1000; text-shadow: 0 1px 2px #fff, 1px 0 2px #fff, -1px 0 2px #fff; }
+.free-color-control { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; padding: 9px 10px; border-radius: 12px; background: #fff; font-size: 12px; font-weight: 850; }
+.free-color-control input { width: 42px; height: 34px; padding: 2px; border: 1px solid #d9deea; border-radius: 8px; background: #fff; cursor: pointer; }
+.free-color-control input:disabled { opacity: 0.45; cursor: not-allowed; }
 .tile-board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; max-width: 760px; margin: 20px auto; }
 .tile-board button { aspect-ratio: 1; border: 2.5px solid #ddd6ff; border-radius: 16px; background: #fff; font-size: 36px; font-family: "Segoe UI Emoji", Arial, sans-serif; cursor: pointer; transition: transform 0.14s, background 0.14s; }
 .tile-board button:hover { transform: scale(1.04); }
@@ -2102,6 +2124,29 @@ button, input, select {
 .color-choices button { width: 110px; height: 90px; border: 5px solid #fff; border-radius: 20px; background: var(--choice); box-shadow: 0 0 0 2px #e6e8ef; cursor: pointer; }
 .color-choices button.right { box-shadow: 0 0 0 5px var(--green); }
 .color-choices button.no { opacity: 0.35; }
+
+.pikachu-panel { background: radial-gradient(circle at 8% 10%, #fff8df, transparent 33%), radial-gradient(circle at 92% 20%, #e8f6ff, transparent 32%), #fff; }
+.pikachu-heading { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px auto 18px; }
+.pikachu-heading > span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 19px; background: #fff2c7; font-size: 34px; box-shadow: 0 8px 18px rgba(111, 92, 40, 0.12); }
+.pikachu-heading h2 { margin: 0 0 5px; }
+.pikachu-heading p { margin: 0; color: var(--muted); }
+.pikachu-stats { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin: 16px auto; }
+.pikachu-shuffle { padding: 8px 13px; border: 1px solid #e2def7; border-radius: 11px; background: #fff; color: #5d50c8; font-weight: 850; cursor: pointer; }
+.pikachu-board-wrap { position: relative; width: min(100%, 760px); margin: 22px auto; padding: 17px; border: 1px solid #dfe6f3; border-radius: 24px; background: linear-gradient(145deg, #f6f9ff, #fff7ed); box-shadow: inset 0 2px 10px rgba(68, 87, 125, 0.08); }
+.tile-board.pikachu-board { position: relative; z-index: 1; grid-template-columns: repeat(var(--board-columns), minmax(0, 1fr)); gap: clamp(5px, 1vw, 10px); width: 100%; max-width: none; margin: 0; }
+.pikachu-board button { position: relative; z-index: 2; display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border: 2px solid #d8ddf5; border-radius: clamp(8px, 1.6vw, 16px); background: linear-gradient(145deg, #fff, #f1f4ff); box-shadow: 0 4px 0 #dce1f2, 0 8px 14px rgba(68, 87, 125, 0.08); font-family: "Segoe UI Emoji", sans-serif; font-size: clamp(22px, 4vw, 38px); cursor: pointer; transition: transform 0.14s, border-color 0.14s, background 0.14s, box-shadow 0.14s; }
+.pikachu-board button:hover:not(:disabled) { transform: translateY(-2px); border-color: #9c91ef; box-shadow: 0 5px 0 #d9d4fb, 0 10px 16px rgba(68, 87, 125, 0.12); }
+.pikachu-board button.selected { border-color: #7664e8; background: #efeaff; box-shadow: 0 0 0 3px rgba(118, 100, 232, 0.2); }
+.pikachu-board button.matched { visibility: hidden; pointer-events: none; }
+.pikachu-path-overlay { position: absolute; z-index: 4; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); overflow: visible; pointer-events: none; }
+.pikachu-path { fill: none; stroke: #ff6a8a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px #fff); stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: pikachuDraw 0.35s ease forwards; }
+@keyframes pikachuDraw { to { stroke-dashoffset: 0; } }
+.pikachu-status { min-height: 28px; color: #5b557b; font-weight: 800; }
+.pikachu-victory { display: grid; place-items: center; gap: 12px; min-height: 280px; padding: 24px; text-align: center; }
+.pikachu-victory > span { font-size: 64px; }
+.pikachu-victory strong { color: #5145b8; font-size: clamp(22px, 4vw, 30px); }
+.pikachu-victory p { margin: 0; color: var(--muted); font-weight: 700; }
+.pikachu-replay { padding: 11px 20px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #7664e8, #a485f3); color: #fff; font-weight: 850; cursor: pointer; box-shadow: 0 5px 0 #594bb8; }
 
 /* ================= MODALS & POPUPS ================= */
 .modal-backdrop,
@@ -2257,7 +2302,8 @@ button, input, select {
   }
   .home-subjects,
   .games-grid,
-  .topic-grid {
+  .topic-grid,
+  .template-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .summary-grid {
@@ -2276,6 +2322,7 @@ button, input, select {
   .topic-grid,
   .home-subjects,
   .games-grid,
+  .template-grid,
   .bank-stats,
   .options,
   .choice-grid,
@@ -2287,6 +2334,13 @@ button, input, select {
   .input-answer {
     grid-template-columns: 1fr;
   }
+  .workspace-head,
+  .pikachu-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pikachu-heading > span { margin-inline: auto; }
+  .pikachu-board-wrap { padding: 10px; border-radius: 17px; }
   .match-board {
     grid-template-columns: 1fr 1fr;
     gap: 38px;

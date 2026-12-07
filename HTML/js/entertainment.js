@@ -1,7 +1,6 @@
 const COLORING_TEMPLATES = {
   princess: {
     name: 'Công chúa hoa',
-    reference: '../assets/coloring/princess-reference.png',
     icon: '👸',
     viewBox: '0 0 640 480',
     regions: [
@@ -21,7 +20,6 @@ const COLORING_TEMPLATES = {
   },
   nature: {
     name: 'Thiên nhiên xanh',
-    reference: '../assets/coloring/nature-reference.png',
     icon: '🌳',
     viewBox: '0 0 640 480',
     regions: [
@@ -41,7 +39,6 @@ const COLORING_TEMPLATES = {
   },
   underwater: {
     name: 'Đại dương',
-    reference: '../assets/coloring/underwater-reference.png',
     icon: '🐠',
     viewBox: '0 0 640 480',
     regions: [
@@ -61,7 +58,6 @@ const COLORING_TEMPLATES = {
   },
   vehicle: {
     name: 'Xe khám phá',
-    reference: '../assets/coloring/vehicle-reference.png',
     icon: '🚗',
     viewBox: '0 0 640 480',
     regions: [
@@ -81,7 +77,6 @@ const COLORING_TEMPLATES = {
   },
   castle: {
     name: 'Lâu đài cổ tích',
-    reference: '../assets/coloring/castle-reference.png',
     icon: '🏰',
     viewBox: '0 0 640 480',
     regions: [
@@ -101,7 +96,6 @@ const COLORING_TEMPLATES = {
   },
   butterfly: {
     name: 'Bướm và hoa',
-    reference: '../assets/coloring/butterfly-reference.png',
     icon: '🦋',
     viewBox: '0 0 640 480',
     regions: [
@@ -120,6 +114,24 @@ const COLORING_TEMPLATES = {
     ]
   }
 };
+
+const COLORING_DECOR = {
+  princess: '<g class="paint-decor"><path d="M288 180 Q300 192 312 180 M328 180 Q340 192 352 180 M307 211 Q320 220 333 211 M283 160 Q295 154 307 160 M333 160 Q345 154 357 160 M277 287 Q320 310 363 287 M194 280 Q206 263 220 279 M420 279 Q434 263 446 280" /><path d="M320 89 L320 102 M300 101 L340 101 M260 448 Q320 430 380 448" /><circle cx="320" cy="69" r="8" /><circle cx="110" cy="230" r="11" /><circle cx="530" cy="220" r="11" /></g>',
+  nature: '<g class="paint-decor"><path d="M34 290 Q70 275 106 290 M260 298 Q320 280 380 301 M418 304 Q485 278 560 296 M282 331 Q348 348 337 386 M352 347 Q405 365 393 412 M107 414 L98 390 M126 410 L133 386 M174 408 L181 388 M540 419 L535 394 M558 416 L566 394 M390 174 Q402 160 414 174 Q426 160 438 174 M457 195 Q468 183 480 195" /><circle cx="520" cy="92" r="31" /></g>',
+  underwater: '<g class="paint-decor"><circle cx="374" cy="205" r="8" /><circle class="fish-pupil" cx="377" cy="205" r="2" /><path d="M356 244 Q366 251 376 244 M274 195 Q290 185 306 195 M292 220 Q307 210 322 220 M315 194 Q331 184 347 194 M460 108 Q475 99 489 108 M505 172 Q516 165 525 172 M35 340 Q65 322 92 340 M180 355 Q210 337 240 355 M430 338 Q460 321 488 339" /><path d="M78 389 Q96 354 111 389 M124 390 Q135 348 154 390 M504 398 Q517 356 535 398 M538 399 Q550 354 570 399" /></g>',
+  vehicle: '<g class="paint-decor"><path d="M130 282 L490 282 M258 175 L274 145 L311 145 M331 145 L370 147 L392 175 M100 390 L160 390 M245 390 L300 390 M390 390 L450 390 M178 320 A12 12 0 1 0 202 320 A12 12 0 1 0 178 320 M428 320 A12 12 0 1 0 452 320 A12 12 0 1 0 428 320 M555 210 Q565 190 575 210 M548 210 L582 210" /><circle cx="560" cy="150" r="34" /></g>',
+  castle: '<g class="paint-decor"><path d="M105 225 L195 225 M105 340 L195 340 M445 225 L535 225 M445 340 L535 340 M230 190 L410 190 M230 250 L410 250 M230 360 L410 360 M148 260 L148 300 M493 260 L493 300 M320 300 L320 414 M290 352 Q320 326 350 352 M320 130 L320 176" /><circle cx="150" cy="277" r="6" /><circle cx="492" cy="277" r="6" /></g>',
+  butterfly: '<g class="paint-decor"><path d="M304 151 Q285 110 262 108 Q279 116 279 133 M336 151 Q355 110 378 108 Q361 116 361 133 M319 155 L319 345 M232 178 Q255 192 270 218 M248 260 Q267 251 286 244 M408 178 Q385 192 370 218 M392 260 Q373 251 354 244 M66 385 Q95 356 124 385 M516 385 Q545 356 574 385 M93 423 L93 399 M545 423 L545 399" /><circle cx="262" cy="108" r="4" /><circle cx="378" cy="108" r="4" /></g>'
+};
+
+function renderColoringArtwork(key, template, colored = false, numbered = false) {
+  const regions = template.regions.map((region, index) => {
+    const fill = colored ? region[2] : '#fff';
+    return `<g class="paint-region" data-region="${region[0]}" data-region-number="${index + 1}" data-target="${region[2]}" style="--paint-fill:${fill}" aria-label="${index + 1}. ${region[1]}" role="${numbered ? 'button' : 'img'}" ${numbered ? 'tabindex="0"' : ''}>${region[3]}</g>`;
+  }).join('');
+  const decoration = COLORING_DECOR[key] || '';
+  return `<svg class="color-picture ${colored ? 'color-preview-art' : 'detailed'}" viewBox="${template.viewBox}" aria-hidden="${numbered ? 'false' : 'true'}"><rect class="artwork-paper" x="6" y="6" width="628" height="468" rx="34"/>${regions}${decoration}</svg>`;
+}
 
 const MATCH_THEMES = {
   animals: { name: 'Động vật', icon: '🐶', items: ['🐶', '🐱', '🐰', '🦊', '🐼', '🐸', '🦁', '🐵', '🐯', '🐨', '🐧', '🦄'] },
@@ -195,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function coloringLibrary() {
     if (!cfg.coloring) return alert('Phụ huynh đang khóa trò tô màu.');
-    stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game">×</button><h2>🎨 Chọn tranh tô màu</h2><p>Mỗi tranh có nhiều vùng và bảng màu gợi ý riêng.</p><div class="template-grid">${Object.entries(COLORING_TEMPLATES).map(([k, t]) => `<button data-template="${k}" class="coloring-template-card"><img src="${t.reference}" alt="Mẫu ${t.name}"><div><span>${t.icon}</span><b>${t.name}</b><small>${t.regions.length} vùng tô</small></div></button>`).join('')}</div></div>`;
+    stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><span class="game-tag">🎨 Tô màu theo số</span><h2>Chọn một cuộc phiêu lưu</h2><p>Chọn màu có số, rồi tìm đúng vùng mang số ấy trong tranh.</p><div class="template-grid">${Object.entries(COLORING_TEMPLATES).map(([k, t]) => `<button type="button" data-template="${k}" class="coloring-template-card"><div class="coloring-card-art">${renderColoringArtwork(k, t, true)}</div><div><span>${t.icon}</span><b>${t.name}</b><small>${t.regions.length} vùng đánh số</small></div></button>`).join('')}</div></div>`;
     stage.querySelectorAll('[data-template]').forEach(b => {
       b.onclick = () => openColoring(b.dataset.template);
     });
@@ -207,18 +219,69 @@ document.addEventListener('DOMContentLoaded', () => {
   function openColoring(key) {
     const t = COLORING_TEMPLATES[key];
     if (!t) return;
-    const palette = [...new Set(t.regions.map(r => r[2])), '#ffffff', '#333333'];
-    const mode = 'guided';
-    stage.innerHTML = `<div class="play-panel coloring-workspace"><button class="close-game">×</button><div class="workspace-head"><div><button class="back-library">← Chọn tranh khác</button><h2>${t.icon} ${t.name}</h2><p>Chọn màu rồi chạm vào từng vùng. Chế độ gợi ý sẽ báo đúng/sai.</p></div><div class="mode-switch"><button class="active" data-mode="guided">Theo gợi ý</button><button data-mode="free">Tự do</button></div></div><div class="coloring-layout"><aside><h3>Bảng màu</h3><div class="palette">${palette.map(c => `<button style="--c:${c}" data-color="${c}" title="${c}"></button>`).join('')}</div><h3>Gợi ý vùng</h3><div class="color-legend">${t.regions.map((r, i) => `<div data-region-row="${r[0]}"><i style="--legend:${r[2]}"></i><span>${i + 1}. ${r[1]}</span><b>○</b></div>`).join('')}</div><div class="color-progress">Hoàn thành <b id="paintProgress">0/${t.regions.length}</b></div><button class="btn" id="resetColor">Tô lại</button></aside><div class="canvas-wrap"><div class="reference-panel"><div class="reference-title"><span>✨ Tranh mẫu tham khảo</span><button type="button" id="toggleReference">Ẩn mẫu</button></div><img id="referenceImage" src="${t.reference}" alt="Tranh mẫu ${t.name}"></div><div class="paint-title">🎨 Tranh để bé tô</div><svg class="color-picture detailed" viewBox="${t.viewBox}">${t.regions.map(r => `<g class="paint-region" data-region="${r[0]}" data-target="${r[2]}" aria-label="${r[1]}">${r[3]}</g>`).join('')}</svg><p id="paintMessage">Chọn một màu để bắt đầu.</p></div></div></div>`;
+    const palette = t.regions.map((region, index) => ({
+      color: region[2],
+      number: index + 1,
+      label: region[1]
+    }));
+    stage.innerHTML = `<div class="play-panel coloring-workspace"><button class="close-game" type="button" aria-label="Đóng">×</button><div class="workspace-head"><div><button class="back-library" type="button">← Chọn tranh khác</button><h2>${t.icon} ${t.name}</h2><p>Chọn số màu, sau đó chạm vào vùng tranh mang đúng số ấy.</p></div><div class="mode-switch" aria-label="Chế độ tô"><button type="button" class="active" data-mode="guided">Theo số</button><button type="button" data-mode="free">Tự do</button></div></div><div class="coloring-layout"><aside><h3>Bảng màu theo số</h3><div class="palette" aria-label="Chọn màu theo số">${palette.map(c => `<button type="button" style="--c:${c.color}" data-color="${c.color}" data-region-number="${c.number}" aria-label="Màu số ${c.number}: ${c.label}" title="${c.number}. ${c.label}"><span>${c.number}</span></button>`).join('')}</div><div class="free-color-control"><label for="freeColor">Màu tự chọn</label><input id="freeColor" type="color" value="${palette[0].color}"></div><h3>Các vùng trong tranh</h3><div class="color-legend">${t.regions.map((r, i) => `<div data-region-row="${r[0]}"><i style="--legend:${r[2]}">${i + 1}</i><span>${r[1]}</span><b>○</b></div>`).join('')}</div><div class="color-progress">Đã tô <b id="paintProgress">0/${t.regions.length}</b></div><button class="btn" type="button" id="resetColor">Làm lại tranh</button></aside><div class="canvas-wrap"><div class="reference-panel"><div class="reference-title"><span>✨ Tranh mẫu hoàn chỉnh</span><button type="button" id="toggleReference">Ẩn mẫu</button></div><div class="reference-art">${renderColoringArtwork(key, t, true)}</div></div><div class="paint-title">🎨 Tranh của bé · số trong vùng khớp với số trên bảng màu</div>${renderColoringArtwork(key, t, false, true)}<p id="paintMessage" role="status">Chọn màu số 1 để bắt đầu.</p></div></div></div>`;
 
-    let color = palette[0];
-    let activeMode = mode;
+    const svg = stage.querySelector('.color-picture.detailed');
+    const regionGroups = [...svg.querySelectorAll('.paint-region')];
+    const fractions = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9];
+    const svgMatrix = svg.getScreenCTM();
+    const svgPoint = svg.createSVGPoint();
+
+    function containsPoint(group, point) {
+      return [...group.querySelectorAll('path,rect,circle,ellipse')].some(shape => {
+        const localPoint = point.matrixTransform(shape.getScreenCTM().inverse());
+        return shape.isPointInFill(localPoint);
+      });
+    }
+
+    regionGroups.forEach((group, index) => {
+      const box = group.getBBox();
+      let labelPoint = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      for (const y of fractions) {
+        let found = false;
+        for (const x of fractions) {
+          svgPoint.x = box.x + box.width * x;
+          svgPoint.y = box.y + box.height * y;
+          const pointOnScreen = svgPoint.matrixTransform(svgMatrix);
+          if (!containsPoint(group, pointOnScreen)) continue;
+          const covered = regionGroups.slice(index + 1).some(later => containsPoint(later, pointOnScreen));
+          if (!covered) {
+            labelPoint = { x: svgPoint.x, y: svgPoint.y };
+            found = true;
+            break;
+          }
+        }
+        if (found) break;
+      }
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.classList.add('paint-number');
+      label.setAttribute('x', labelPoint.x);
+      label.setAttribute('y', labelPoint.y);
+      label.textContent = String(index + 1);
+      group.append(label);
+    });
+
+    let color = palette[0].color;
+    let selectedNumber = palette[0].number;
+    let activeMode = 'guided';
+    let rewardGiven = false;
     const done = new Set();
+    const firstPaletteColor = stage.querySelector('[data-color]');
+    firstPaletteColor.classList.add('selected');
+    stage.querySelector('.paint-region[data-region-number="1"]').classList.add('expected-target');
 
     stage.querySelectorAll('[data-color]').forEach(x => {
       x.onclick = () => {
         color = x.dataset.color;
+        selectedNumber = +x.dataset.regionNumber;
         stage.querySelectorAll('[data-color]').forEach(y => y.classList.toggle('selected', y === x));
+        stage.querySelectorAll('.paint-region').forEach(y => y.classList.toggle('expected-target', y.dataset.regionNumber === String(selectedNumber)));
+        stage.querySelector('#paintMessage').textContent = `Đang chọn màu số ${selectedNumber}: ${palette[selectedNumber - 1].label}.`;
       };
     });
 
@@ -226,58 +289,84 @@ document.addEventListener('DOMContentLoaded', () => {
       x.onclick = () => {
         activeMode = x.dataset.mode;
         stage.querySelectorAll('[data-mode]').forEach(y => y.classList.toggle('active', y === x));
-        stage.querySelector('#paintMessage').textContent = activeMode === 'guided' ? 'Tô đúng theo bảng gợi ý nhé!' : 'Bé hãy sáng tạo theo ý thích!';
+        stage.querySelector('#freeColor').disabled = activeMode !== 'free';
+        stage.querySelector('#paintMessage').textContent = activeMode === 'guided' ? 'Chọn số màu rồi tìm đúng vùng cùng số.' : 'Chế độ tự do: chọn màu bất kỳ rồi chạm vào vùng tranh.';
       };
     });
 
     stage.querySelector('#toggleReference').onclick = () => {
-      const img = stage.querySelector('#referenceImage');
-      const hidden = img.hidden;
-      img.hidden = !hidden;
-      stage.querySelector('#toggleReference').textContent = hidden ? 'Ẩn mẫu' : 'Hiện mẫu';
+      const art = stage.querySelector('.reference-art');
+      art.hidden = !art.hidden;
+      stage.querySelector('#toggleReference').textContent = art.hidden ? 'Hiện mẫu' : 'Ẩn mẫu';
     };
 
-    stage.querySelectorAll('.paint-region').forEach(g => {
-      g.onclick = () => {
-        const target = g.dataset.target;
-        const ok = color.toLowerCase() === target.toLowerCase();
-        if (activeMode === 'guided' && !ok) {
-          g.classList.add('paint-wrong');
-          setTimeout(() => g.classList.remove('paint-wrong'), 350);
-          stage.querySelector('#paintMessage').textContent = '🤔 Màu này chưa đúng gợi ý, thử lại nhé!';
-          return;
+    stage.querySelector('#freeColor').disabled = true;
+    stage.querySelector('#freeColor').oninput = event => {
+      color = event.target.value;
+      selectedNumber = null;
+      stage.querySelectorAll('[data-color]').forEach(y => y.classList.remove('selected'));
+      stage.querySelectorAll('.paint-region').forEach(y => y.classList.remove('expected-target'));
+    };
+
+    function paintRegion(group) {
+      if (activeMode === 'guided' && selectedNumber !== +group.dataset.regionNumber) {
+        group.classList.add('paint-wrong');
+        setTimeout(() => group.classList.remove('paint-wrong'), 350);
+        const expected = +group.dataset.regionNumber;
+        stage.querySelector('#paintMessage').textContent = `Vùng này là số ${expected}. Hãy chọn màu số ${expected} trên bảng.`;
+        return;
+      }
+      group.querySelectorAll('path,rect,circle,ellipse').forEach(shape => {
+        shape.style.fill = color;
+      });
+      done.add(group.dataset.region);
+      const row = stage.querySelector(`[data-region-row="${group.dataset.region}"]`);
+      if (row) {
+        row.classList.add('done');
+        row.querySelector('b').textContent = '✓';
+      }
+      stage.querySelector('#paintProgress').textContent = `${done.size}/${t.regions.length}`;
+      stage.querySelector('#paintMessage').textContent = done.size === t.regions.length ? '🎉 Hoàn thành bức tranh!' : '✅ Đúng vùng rồi, tô đẹp lắm!';
+      if (done.size === t.regions.length && !rewardGiven) {
+        rewardGiven = true;
+        const st = state();
+        st.stars += 5;
+        save(st);
+        updateUI();
+        confetti();
+      }
+    }
+
+    stage.querySelectorAll('.paint-region').forEach(group => {
+      group.onclick = () => paintRegion(group);
+      group.onkeydown = event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          paintRegion(group);
         }
-        g.querySelectorAll('path,rect,circle,ellipse').forEach(x => {
-          x.style.fill = color;
-        });
-        done.add(g.dataset.region);
-        const row = stage.querySelector(`[data-region-row="${g.dataset.region}"]`);
-        if (row) {
-          row.classList.add('done');
-          row.querySelector('b').textContent = '✓';
-        }
-        stage.querySelector('#paintProgress').textContent = `${done.size}/${t.regions.length}`;
-        stage.querySelector('#paintMessage').textContent = done.size === t.regions.length ? '🎉 Hoàn thành bức tranh!' : '✅ Tô đẹp lắm!';
-        if (done.size === t.regions.length) {
-          const st = state();
-          st.stars += 5;
-          save(st);
-          updateUI();
-          confetti();
-        }
+      };
+      group.onpointerenter = () => {
+        const row = stage.querySelector(`[data-region-row="${group.dataset.region}"]`);
+        if (row) row.classList.add('region-hover');
+      };
+      group.onpointerleave = () => {
+        const row = stage.querySelector(`[data-region-row="${group.dataset.region}"]`);
+        if (row) row.classList.remove('region-hover');
       };
     });
 
     stage.querySelector('#resetColor').onclick = () => {
       done.clear();
-      stage.querySelectorAll('.paint-region path,.paint-region rect,.paint-region circle,.paint-region ellipse').forEach(x => {
-        x.style.fill = '#fff';
+      rewardGiven = false;
+      stage.querySelectorAll('.paint-region path,.paint-region rect,.paint-region circle,.paint-region ellipse').forEach(shape => {
+        shape.style.fill = '';
       });
-      stage.querySelectorAll('.color-legend>div').forEach(x => {
-        x.classList.remove('done');
-        x.querySelector('b').textContent = '○';
+      stage.querySelectorAll('.color-legend>div').forEach(row => {
+        row.classList.remove('done');
+        row.querySelector('b').textContent = '○';
       });
       stage.querySelector('#paintProgress').textContent = `0/${t.regions.length}`;
+      stage.querySelector('#paintMessage').textContent = 'Đã làm mới tranh. Hãy bắt đầu lại nhé!';
     };
 
     stage.querySelector('.back-library').onclick = coloringLibrary;
@@ -288,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function matchingLibrary() {
     if (!cfg.connect) return alert('Phụ huynh đang khóa trò nối cặp.');
-    stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game">×</button><h2>🧩 Chọn bộ nối cặp</h2><div class="match-controls"><label>Độ khó<select id="matchLevel"><option value="4">Dễ · 4 cặp</option><option value="6" selected>Vừa · 6 cặp</option><option value="8">Khó · 8 cặp</option><option value="12">Siêu khó · 12 cặp</option></select></label></div><div class="template-grid match-themes">${Object.entries(MATCH_THEMES).map(([k, t]) => `<button data-theme="${k}"><span>${t.icon}</span><b>${t.name}</b><small>${t.items.length} mẫu</small></button>`).join('')}</div></div>`;
+    stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><span class="game-tag">🧩 Luật Pikachu</span><h2>Chọn bộ hình để nối</h2><p>Nối hai hình giống nhau bằng tối đa 3 đoạn thẳng. Đường nối không được đi xuyên qua ô còn hình.</p><div class="match-controls"><label for="matchLevel">Độ khó<select id="matchLevel"><option value="4">Dễ · 4 cặp</option><option value="6" selected>Vừa · 6 cặp</option><option value="8">Khó · 8 cặp</option><option value="12">Siêu khó · 12 cặp</option></select></label></div><div class="template-grid match-themes">${Object.entries(MATCH_THEMES).map(([k, t]) => `<button type="button" data-theme="${k}"><span>${t.icon}</span><b>${t.name}</b><small>${t.items.length} hình</small></button>`).join('')}</div></div>`;
     stage.querySelectorAll('[data-theme]').forEach(b => {
       b.onclick = () => openMatching(b.dataset.theme, +stage.querySelector('#matchLevel').value);
     });
@@ -302,51 +391,222 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!theme) return;
     const icons = [...theme.items].sort(() => Math.random() - 0.5).slice(0, count);
     const tiles = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    const columns = count === 12 ? 6 : 4;
+    const rows = tiles.length / columns;
+    const board = Array.from({ length: rows }, (_, row) =>
+      tiles.slice(row * columns, (row + 1) * columns)
+    );
     let first = null;
     let matched = 0;
     let moves = 0;
+    let busy = false;
+    const directions = [
+      { row: -1, column: 0 },
+      { row: 0, column: 1 },
+      { row: 1, column: 0 },
+      { row: 0, column: -1 }
+    ];
 
-    stage.innerHTML = `<div class="play-panel"><button class="close-game">×</button><button class="back-library">← Chọn bộ khác</button><h2>${theme.icon} Nối cặp ${theme.name}</h2><div class="game-stat"><span>Cặp: <b id="pairCount">0/${icons.length}</b></span><span>Lượt: <b id="moveCount">0</b></span></div><div class="tile-board size-${count}">${tiles.map((x, i) => `<button data-i="${i}" data-v="${x}">${x}</button>`).join('')}</div><p id="matchStatus">Chọn hai hình giống nhau.</p></div>`;
+    function findPath(start, end) {
+      const startRow = start.row + 1;
+      const startColumn = start.column + 1;
+      const endRow = end.row + 1;
+      const endColumn = end.column + 1;
+      const queue = [{ row: startRow, column: startColumn, direction: -1, turns: 0, path: [[startRow, startColumn]] }];
+      const visited = new Set([`${startRow},${startColumn},-1,0`]);
 
-    stage.querySelectorAll('.tile-board button').forEach(b => {
-      b.onclick = () => {
-        if (b.disabled) return;
-        if (!first) {
-          first = b;
-          b.classList.add('selected');
-          return;
-        }
-        if (first === b) return;
-        moves++;
-        stage.querySelector('#moveCount').textContent = moves;
-        if (first.dataset.v === b.dataset.v) {
-          first.disabled = b.disabled = true;
-          first.classList.add('matched');
-          b.classList.add('matched');
-          matched++;
-          stage.querySelector('#pairCount').textContent = `${matched}/${icons.length}`;
-          stage.querySelector('#matchStatus').textContent = '✅ Đúng một cặp!';
-          if (matched === icons.length) {
-            const st = state();
-            st.stars += count >= 8 ? 15 : 5;
-            save(st);
-            updateUI();
-            confetti();
-            stage.querySelector('#matchStatus').textContent = '🎉 Hoàn thành! Bé nhận sao thưởng.';
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        const current = queue[cursor];
+        if (current.row === endRow && current.column === endColumn) return current.path;
+        directions.forEach((direction, directionIndex) => {
+          const nextRow = current.row + direction.row;
+          const nextColumn = current.column + direction.column;
+          const turns = current.turns + (current.direction === -1 || current.direction === directionIndex ? 0 : 1);
+          if (turns > 2 || nextRow < 0 || nextRow > rows + 1 || nextColumn < 0 || nextColumn > columns + 1) return;
+          const inside = nextRow > 0 && nextRow <= rows && nextColumn > 0 && nextColumn <= columns;
+          if (inside && (nextRow !== endRow || nextColumn !== endColumn) && board[nextRow - 1][nextColumn - 1] !== null) return;
+          const stateKey = `${nextRow},${nextColumn},${directionIndex},${turns}`;
+          if (visited.has(stateKey)) return;
+          visited.add(stateKey);
+          queue.push({
+            row: nextRow,
+            column: nextColumn,
+            direction: directionIndex,
+            turns,
+            path: [...current.path, [nextRow, nextColumn]]
+          });
+        });
+      }
+      return null;
+    }
+
+    function hasAvailablePair() {
+      const positionsByIcon = new Map();
+      board.forEach((line, row) => line.forEach((icon, column) => {
+        if (icon === null) return;
+        if (!positionsByIcon.has(icon)) positionsByIcon.set(icon, []);
+        positionsByIcon.get(icon).push({ row, column });
+      }));
+      return [...positionsByIcon.values()].some(positions => {
+        for (let i = 0; i < positions.length; i++) {
+          for (let j = i + 1; j < positions.length; j++) {
+            if (findPath(positions[i], positions[j])) return true;
           }
-        } else {
-          const a = first;
-          a.classList.add('wrong');
-          b.classList.add('wrong');
-          stage.querySelector('#matchStatus').textContent = 'Thử lại nhé!';
-          setTimeout(() => {
-            a.classList.remove('wrong', 'selected');
-            b.classList.remove('wrong');
-          }, 450);
         }
-        first = null;
-      };
+        return false;
+      });
+    }
+
+    function shuffleRemaining() {
+      const active = [];
+      const values = [];
+      board.forEach((line, row) => line.forEach((icon, column) => {
+        if (icon !== null) {
+          active.push({ row, column });
+          values.push(icon);
+        }
+      }));
+      for (let attempt = 0; attempt < 80; attempt++) {
+        values.sort(() => Math.random() - 0.5);
+        active.forEach((position, index) => {
+          board[position.row][position.column] = values[index];
+          const tile = stage.querySelector(`[data-row="${position.row}"][data-column="${position.column}"]`);
+          tile.dataset.value = values[index];
+          tile.querySelector('span').textContent = values[index];
+        });
+        if (hasAvailablePair()) break;
+      }
+      stage.querySelector('#matchStatus').textContent = '🔀 Đã xáo các ô còn lại để mở lối đi mới.';
+    }
+
+    stage.innerHTML = `<div class="play-panel pikachu-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><button class="back-library" type="button">← Chọn bộ khác</button><div class="pikachu-heading"><span>${theme.icon}</span><div><h2>Nối hình ${theme.name}</h2><p>Nối giống nhau bằng tối đa <b>3 đoạn thẳng</b>; không đi xuyên qua ô có hình.</p></div></div><div class="game-stat pikachu-stats"><span>Đã nối <b id="pairCount">0/${icons.length}</b> cặp</span><span>Lượt <b id="moveCount">0</b></span><button type="button" class="pikachu-shuffle" id="shuffleMatch">🔀 Xáo bàn</button></div><div class="pikachu-board-wrap"><div class="tile-board pikachu-board" style="--board-columns:${columns}">${board.map((line, row) => line.map((icon, column) => `<button type="button" data-row="${row}" data-column="${column}" data-value="${icon}" aria-label="${theme.name}: ${icon}"><span>${icon}</span></button>`).join('')).join('')}</div><svg class="pikachu-path-overlay" aria-hidden="true"></svg></div><p id="matchStatus" class="pikachu-status" role="status">Chọn hai hình giống nhau có đường nối thông thoáng.</p></div>`;
+
+    const boardElement = stage.querySelector('.pikachu-board');
+    const pathOverlay = stage.querySelector('.pikachu-path-overlay');
+
+    function drawPath(path) {
+      const overlayRect = pathOverlay.getBoundingClientRect();
+      const boardRect = boardElement.getBoundingClientRect();
+      const edge = 9;
+      pathOverlay.setAttribute('viewBox', `0 0 ${overlayRect.width} ${overlayRect.height}`);
+      const points = path.map(([paddedRow, paddedColumn]) => {
+        const row = paddedRow - 1;
+        const column = paddedColumn - 1;
+        const cellRow = Math.max(0, Math.min(rows - 1, row));
+        const cellColumn = Math.max(0, Math.min(columns - 1, column));
+        let x;
+        let y;
+        if (column < 0) x = boardRect.left - edge;
+        else if (column >= columns) x = boardRect.right + edge;
+        else {
+          const cell = boardElement.querySelector(`[data-row="${cellRow}"][data-column="${column}"]`);
+          x = cell.getBoundingClientRect().left + cell.getBoundingClientRect().width / 2;
+        }
+        if (row < 0) y = boardRect.top - edge;
+        else if (row >= rows) y = boardRect.bottom + edge;
+        else {
+          const cell = boardElement.querySelector(`[data-row="${row}"][data-column="${cellColumn}"]`);
+          y = cell.getBoundingClientRect().top + cell.getBoundingClientRect().height / 2;
+        }
+        return `${(x - overlayRect.left).toFixed(1)},${(y - overlayRect.top).toFixed(1)}`;
+      });
+      pathOverlay.innerHTML = `<path class="pikachu-path" d="M ${points.join(' L ')}"/>`;
+    }
+
+    function clearSelection() {
+      if (first) first.classList.remove('selected');
+      first = null;
+    }
+
+    function segmentCount(path) {
+      let segments = 0;
+      let previousDirection = '';
+      path.slice(1).forEach((point, index) => {
+        const previous = path[index];
+        const direction = point[0] === previous[0] ? 'horizontal' : 'vertical';
+        if (direction !== previousDirection) {
+          segments++;
+          previousDirection = direction;
+        }
+      });
+      return segments;
+    }
+
+    function selectTile(tile) {
+      if (busy || tile.disabled) return;
+      if (!first) {
+        first = tile;
+        tile.classList.add('selected');
+        stage.querySelector('#matchStatus').textContent = `Đã chọn ${tile.dataset.value}. Hãy chọn hình giống như vậy.`;
+        return;
+      }
+      if (first === tile) {
+        clearSelection();
+        stage.querySelector('#matchStatus').textContent = 'Đã bỏ chọn. Chọn một hình để bắt đầu.';
+        return;
+      }
+
+      moves++;
+      stage.querySelector('#moveCount').textContent = moves;
+      const firstTile = first;
+      const start = { row: +firstTile.dataset.row, column: +firstTile.dataset.column };
+      const end = { row: +tile.dataset.row, column: +tile.dataset.column };
+      if (first.dataset.value !== tile.dataset.value) {
+        clearSelection();
+        stage.querySelector('#matchStatus').textContent = 'Hai hình chưa giống nhau. Hãy tìm một cặp khác.';
+        return;
+      }
+      const path = findPath(start, end);
+      if (!path) {
+        clearSelection();
+        stage.querySelector('#matchStatus').textContent = 'Đường nối bị ô khác chắn hoặc cần quá 3 đoạn thẳng.';
+        return;
+      }
+
+      busy = true;
+      tile.classList.add('selected');
+      drawPath(path);
+      stage.querySelector('#matchStatus').textContent = `✨ Nối được bằng ${segmentCount(path)} đoạn thẳng!`;
+      setTimeout(() => {
+        [firstTile, tile].forEach(matchedTile => {
+          matchedTile.disabled = true;
+          matchedTile.classList.remove('selected');
+          matchedTile.classList.add('matched');
+          board[+matchedTile.dataset.row][+matchedTile.dataset.column] = null;
+        });
+        matched++;
+        stage.querySelector('#pairCount').textContent = `${matched}/${icons.length}`;
+        pathOverlay.innerHTML = '';
+        clearSelection();
+        busy = false;
+        if (matched === icons.length) {
+          const st = state();
+          st.stars += count >= 8 ? 15 : 5;
+          save(st);
+          updateUI();
+          confetti();
+          stage.querySelector('#matchStatus').textContent = '🎉 Tuyệt vời! Bé đã nối hết các cặp và nhận sao thưởng.';
+          const boardWrap = stage.querySelector('.pikachu-board-wrap');
+          boardWrap.innerHTML = '<div class="pikachu-victory"><span aria-hidden="true">🎉</span><strong>Hoàn thành xuất sắc!</strong><p>Bé đã nối hết các cặp và nhận sao thưởng.</p><button type="button" class="pikachu-replay">Chơi lại</button></div>';
+          boardWrap.querySelector('.pikachu-replay').onclick = () => openMatching(key, count);
+        } else if (!hasAvailablePair()) {
+          shuffleRemaining();
+        } else {
+          stage.querySelector('#matchStatus').textContent = '✅ Nối thành công! Tìm cặp tiếp theo.';
+        }
+      }, 550);
+      first = null;
+    }
+
+    stage.querySelectorAll('.pikachu-board button').forEach(tile => {
+      tile.onclick = () => selectTile(tile);
     });
+    stage.querySelector('#shuffleMatch').onclick = () => {
+      if (busy) return;
+      clearSelection();
+      shuffleRemaining();
+    };
+    if (!hasAvailablePair()) shuffleRemaining();
 
     stage.querySelector('.back-library').onclick = matchingLibrary;
     stage.querySelector('.close-game').onclick = () => {
