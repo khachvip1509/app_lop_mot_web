@@ -150,22 +150,58 @@ document.addEventListener('DOMContentLoaded', () => {
   const stage = document.querySelector('#gameStage');
   if (!gate || !games || !stage) return;
 
+  function showChildNotice(icon, title, message) {
+    document.querySelector('.child-notice-backdrop')?.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-backdrop child-notice-backdrop';
+    wrap.innerHTML = `<section class="child-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="childNoticeTitle"><span aria-hidden="true">${icon}</span><h2 id="childNoticeTitle">${title}</h2><p>${message}</p><button class="btn" type="button">Con đã hiểu</button></section>`;
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.querySelector('button').onclick = close;
+    wrap.onclick = e => {
+      if (e.target === wrap) close();
+    };
+  }
+
+  function showEntertainmentHiddenNotice() {
+    showChildNotice(
+      '🔒',
+      'Khu Giải trí đang tạm ẩn',
+      'Phụ huynh đang đặt khu Giải trí ở chế độ không hiển thị. Bé hãy hỏi bố mẹ nếu muốn mở lại nhé.'
+    );
+  }
+
+  function showTimeLimitNotice(limit) {
+    showChildNotice(
+      '⏰',
+      'Đã hết thời gian chơi hôm nay',
+      `Bé đã sử dụng đủ ${limit} phút giải trí. Hãy nghỉ mắt, uống nước và quay lại vào ngày mai nhé!`
+    );
+  }
+
+  function lockGamesForTime(limit) {
+    games.classList.add('games-locked');
+    gate.innerHTML = `<div class="locked-game quota-message">⏰<h2>Hôm nay bé đã dùng hết ${limit} phút giải trí</h2><p>Bé hãy nghỉ mắt và quay lại vào ngày mai, hoặc nhờ phụ huynh điều chỉnh trong Góc phụ huynh nhé.</p></div>`;
+    games.querySelectorAll('[data-open]').forEach(btn => {
+      btn.onclick = e => {
+        e.preventDefault();
+        showTimeLimitNotice(limit);
+      };
+    });
+  }
+
   if (!cfg.enabled) {
-    gate.innerHTML = '<div class="locked-game">🔒<h2>Khu giải trí đang khóa</h2><p>Nhờ phụ huynh mở trong Góc phụ huynh nhé.</p></div>';
+    gate.innerHTML = '<div class="locked-game locked-game-message">🔒<h2>Khu Giải trí đang tạm ẩn</h2><p>Phụ huynh đang đặt chế độ không hiển thị.</p><button class="btn" type="button">Xem thông báo</button></div>';
+    gate.querySelector('button').onclick = showEntertainmentHiddenNotice;
+    showEntertainmentHiddenNotice();
     return;
   }
 
   const timeExpired = usage.minutes >= cfg.dailyMinutes;
   if (timeExpired) {
-    gate.innerHTML = `<div class="locked-game quota-message">⏰<h2>Hôm nay bé đã dùng hết ${cfg.dailyMinutes} phút giải trí</h2><p>Bé hãy nghỉ mắt và quay lại vào ngày mai, hoặc nhờ phụ huynh điều chỉnh trong Góc phụ huynh nhé.</p></div>`;
     games.hidden = false;
-    games.classList.add('games-locked');
-    games.querySelectorAll('[data-open]').forEach(btn => {
-      btn.onclick = e => {
-        e.preventDefault();
-        showTimeLimitNotice(cfg.dailyMinutes);
-      };
-    });
+    lockGamesForTime(cfg.dailyMinutes);
+    showTimeLimitNotice(cfg.dailyMinutes);
     return;
   }
 
@@ -179,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (m >= cfg.dailyMinutes) {
       clearInterval(playTimer);
       stage.innerHTML = '';
-      games.classList.add('games-locked');
+      lockGamesForTime(cfg.dailyMinutes);
       showTimeLimitNotice(cfg.dailyMinutes);
     }
   }, 30000);
@@ -192,21 +228,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   });
 
-  function showTimeLimitNotice(limit) {
-    const old = document.querySelector('.time-limit-modal');
-    if (old) old.remove();
-    const wrap = document.createElement('div');
-    wrap.className = 'time-limit-modal';
-    wrap.innerHTML = `<div class="time-limit-dialog"><span>⏰</span><h2>Đã hết thời gian chơi hôm nay</h2><p>Bé đã sử dụng đủ <b>${limit} phút</b> giải trí. Bé hãy nghỉ mắt, uống nước, tiếp tục học hoặc quay lại vào ngày mai nhé!</p><button class="btn" type="button">Con đã hiểu</button></div>`;
-    document.body.appendChild(wrap);
-    wrap.querySelector('button').onclick = () => wrap.remove();
-    wrap.onclick = e => {
-      if (e.target === wrap) wrap.remove();
-    };
-  }
-
   function coloringLibrary() {
-    if (!cfg.coloring) return alert('Phụ huynh đang khóa trò tô màu.');
+    if (!cfg.coloring) return showChildNotice('🎨', 'Trò tô màu đang tạm ẩn', 'Phụ huynh đang tạm ẩn trò tô màu. Bé hãy hỏi bố mẹ nếu muốn chơi nhé.');
     stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><span class="game-tag">🎨 Tô màu theo số</span><h2>Chọn một cuộc phiêu lưu</h2><p>Chọn màu có số, rồi tìm đúng vùng mang số ấy trong tranh.</p><div class="template-grid">${Object.entries(COLORING_TEMPLATES).map(([k, t]) => `<button type="button" data-template="${k}" class="coloring-template-card"><div class="coloring-card-art">${renderColoringArtwork(k, t, true)}</div><div><span>${t.icon}</span><b>${t.name}</b><small>${t.regions.length} vùng đánh số</small></div></button>`).join('')}</div></div>`;
     stage.querySelectorAll('[data-template]').forEach(b => {
       b.onclick = () => openColoring(b.dataset.template);
@@ -376,7 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function matchingLibrary() {
-    if (!cfg.connect) return alert('Phụ huynh đang khóa trò nối cặp.');
+    if (!cfg.connect) return showChildNotice('🧩', 'Trò nối hình đang tạm ẩn', 'Phụ huynh đang tạm ẩn trò nối hình. Bé hãy hỏi bố mẹ nếu muốn chơi nhé.');
     stage.innerHTML = `<div class="play-panel library-panel"><button class="close-game" type="button" aria-label="Đóng">×</button><span class="game-tag">🧩 Luật Pikachu</span><h2>Chọn bộ hình để nối</h2><p>Nối hai hình giống nhau bằng tối đa 3 đoạn thẳng. Đường nối không được đi xuyên qua ô còn hình.</p><div class="match-controls"><label for="matchLevel">Độ khó<select id="matchLevel"><option value="4">Dễ · 4 cặp</option><option value="6" selected>Vừa · 6 cặp</option><option value="8">Khó · 8 cặp</option><option value="12">Siêu khó · 12 cặp</option></select></label></div><div class="template-grid match-themes">${Object.entries(MATCH_THEMES).map(([k, t]) => `<button type="button" data-theme="${k}"><span>${t.icon}</span><b>${t.name}</b><small>${t.items.length} hình</small></button>`).join('')}</div></div>`;
     stage.querySelectorAll('[data-theme]').forEach(b => {
       b.onclick = () => openMatching(b.dataset.theme, +stage.querySelector('#matchLevel').value);

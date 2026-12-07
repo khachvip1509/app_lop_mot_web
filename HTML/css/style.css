@@ -1973,6 +1973,22 @@ button, input, select {
   font-weight: 800;
   color: #6b5200;
 }
+.locked-game-message .btn { margin-top: 8px; }
+.games-locked .game-card { opacity: 0.72; }
+.games-locked .game-play { cursor: pointer; }
+.child-notice-backdrop { display: grid; place-items: center; padding: 24px; }
+.child-notice-dialog {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 32px 28px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.child-notice-dialog > span { display: block; font-size: 56px; }
+.child-notice-dialog h2 { margin: 10px 0; color: var(--ink); }
+.child-notice-dialog p { margin: 0 0 22px; color: var(--muted); line-height: 1.65; }
 
 .play-panel {
   position: relative;
