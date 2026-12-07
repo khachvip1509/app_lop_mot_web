@@ -96,6 +96,11 @@
 /** Generates additional subject questions and assigns varied practice formats. */
 (function () {
   const TARGET_ADDED_PER_TOPIC = 1000;
+  const VI_ADDED_PER_TOPIC = {
+    gdpt_reading: 300,
+    gdpt_tu_ngu: 180,
+    gdpt_cau: 300
+  };
   const IQ_ADDED_PER_TOPIC = {
     pattern: 40,
     odd: 20,
@@ -145,8 +150,8 @@
       practiceFormat: {
         type: 'truefalse',
         q: isEnglish
-          ? `True or false? ${question.q} A student answers "${claimedAnswer}".`
-          : `Đúng hay Sai? ${question.q} Bạn nhỏ chọn “${claimedAnswer}”.`,
+          ? `True or false? ${question.q} A student answers: "${claimedAnswer}"`
+          : `Đúng hay Sai? ${question.q} Một bạn trả lời: “${claimedAnswer}”`,
         answer: claimCorrect || incorrectAnswer === undefined,
         ex: claimCorrect || incorrectAnswer === undefined
           ? question.ex
@@ -399,6 +404,111 @@
         [['mặt trời', '☀️'], ['quyển sách', '📘'], ['quả táo', '🍎'], ['cái bút', '✏️']]
       ];
       return { type: 'match', q: `[Mẫu #${n}] Nối từ với biểu tượng đúng`, pairs: pairsList[n % pairsList.length], ex: 'Nối các cặp từ và hình tương ứng.' };
+    }
+
+    if (topicKey === 'gdpt_reading') {
+      const names = ['Bé Lan', 'Bạn Nam', 'Bé Mai', 'Bạn Bình', 'Bé An', 'Bạn Chi'];
+      const times = ['Buổi sáng', 'Sau giờ học', 'Chiều nay', 'Ngày nghỉ', 'Trước bữa cơm', 'Hôm nay'];
+      const tasks = [
+        { action: 'đọc sách', places: ['ở thư viện', 'trong lớp học', 'trên ghế đá'] },
+        { action: 'tưới cây', places: ['trong vườn', 'ở sân trường', 'bên hiên nhà'] },
+        { action: 'nhặt lá', places: ['trong sân trường', 'ở vườn nhà', 'trên lối đi'] },
+        { action: 'xếp đồ chơi', places: ['trong phòng', 'ở góc học tập', 'trên kệ'] },
+        { action: 'cho gà ăn', places: ['ở sân nhà', 'trong vườn', 'bên chuồng gà'] },
+        { action: 'vẽ tranh', places: ['trong lớp học', 'ở nhà', 'bên cửa sổ'] },
+        { action: 'quét sân', places: ['trước hiên nhà', 'ở sân trường', 'trong vườn'] },
+        { action: 'gấp quần áo', places: ['trong phòng ngủ', 'ở nhà', 'bên chiếc tủ'] },
+        { action: 'lau bàn', places: ['trong lớp học', 'ở phòng ăn', 'trong bếp'] },
+        { action: 'cho cá ăn', places: ['bên bể cá', 'ở nhà', 'trong lớp học'] }
+      ];
+      const storyIndex = Math.floor((n - 1) / 3);
+      const name = names[storyIndex % names.length];
+      const task = tasks[Math.floor(storyIndex / names.length) % tasks.length];
+      const place = task.places[Math.floor(storyIndex / (names.length * tasks.length)) % task.places.length];
+      const time = times[Math.floor(storyIndex / 2) % times.length];
+      const passage = `${time}, ${name} ${task.action} ${place}.`;
+      const mode = (n - 1) % 3;
+      const prompts = [
+        { question: `Ai ${task.action} ${place}?`, answer: name, choices: names, explanation: `${name} ${task.action} ${place}.` },
+        { question: `${name} đang làm gì?`, answer: task.action, choices: tasks.map(item => item.action), explanation: `${name} đang ${task.action}.` },
+        { question: `${name} làm việc đó ở đâu?`, answer: place, choices: tasks.flatMap(item => item.places), explanation: `${name} ${task.action} ${place}.` }
+      ];
+      const prompt = prompts[mode];
+      return {
+        q: `[Đọc hiểu #${n}] Đọc: “${passage}” ${prompt.question}`,
+        ...makeChoices(prompt.answer, prompt.choices),
+        ex: prompt.explanation
+      };
+    }
+
+    if (topicKey === 'gdpt_tu_ngu') {
+      const groups = [
+        { kind: 'người', words: ['mẹ', 'bố', 'em', 'cô giáo', 'bạn Lan', 'bác sĩ', 'chú công an', 'bà', 'ông', 'anh', 'chị', 'bạn Nam'] },
+        { kind: 'con vật', words: ['mèo', 'chó', 'thỏ', 'gà', 'vịt', 'cá', 'chim', 'bò', 'trâu', 'ong', 'ếch', 'rùa'] },
+        { kind: 'đồ vật', words: ['bút', 'sách', 'bàn', 'ghế', 'cặp', 'thước', 'nón', 'bát', 'đèn', 'áo', 'giày', 'quạt'] },
+        { kind: 'hoạt động', words: ['đọc', 'viết', 'chạy', 'hát', 'vẽ', 'nhảy', 'bơi', 'đếm', 'cười', 'ngủ', 'quét', 'tưới'] },
+        { kind: 'đặc điểm', words: ['ngoan', 'hiền', 'đẹp', 'nhỏ', 'to', 'xanh', 'đỏ', 'nhanh', 'chậm', 'sạch', 'thơm', 'cao'] }
+      ];
+      const allWords = groups.flatMap(group => group.words.map(word => ({ word, kind: group.kind })));
+      const entryIndex = (n - 1) % allWords.length;
+      const entry = allWords[entryIndex];
+      const mode = Math.floor((n - 1) / allWords.length) % 3;
+      const kindChoices = groups.map(group => group.kind);
+      if (mode === 1) {
+        const sameKindWords = groups.find(group => group.kind === entry.kind).words;
+        const answer = sameKindWords[(sameKindWords.indexOf(entry.word) + 1) % sameKindWords.length];
+        const distractors = allWords.filter(item => item.kind !== entry.kind).map(item => item.word);
+        return {
+          q: `[Từ ngữ #${n}] Chọn từ cùng nhóm với “${entry.word}”.`,
+          ...makeChoices(answer, distractors),
+          ex: `“${entry.word}” và “${answer}” đều là từ chỉ ${entry.kind}.`
+        };
+      }
+      const context = entry.kind === 'hoạt động'
+        ? `Bé đang ${entry.word}.`
+        : entry.kind === 'đặc điểm'
+          ? `Bạn nhỏ rất ${entry.word}.`
+          : `Em nhìn thấy ${entry.word}.`;
+      return {
+        q: mode === 0
+          ? `[Từ ngữ #${n}] Từ “${entry.word}” thuộc nhóm từ chỉ gì?`
+          : `[Từ ngữ #${n}] Trong câu “${context}”, từ “${entry.word}” chỉ gì?`,
+        ...makeChoices(entry.kind, kindChoices),
+        ex: `“${entry.word}” là từ chỉ ${entry.kind}.`
+      };
+    }
+
+    if (topicKey === 'gdpt_cau') {
+      const names = ['Bé Lan', 'Bạn Nam', 'Mẹ', 'Bố', 'Cô giáo', 'Em', 'Bé Mai', 'Bạn Bình', 'Chị Hà', 'Anh An'];
+      const actions = [
+        'đọc sách', 'tưới cây', 'xếp đồ chơi', 'vẽ tranh', 'quét sân',
+        'cho cá ăn', 'gấp quần áo', 'lau bàn', 'hát một bài', 'đi học'
+      ];
+      const sentenceIndex = Math.floor((n - 1) / 3);
+      const name = names[sentenceIndex % names.length];
+      const action = actions[Math.floor(sentenceIndex / names.length) % actions.length];
+      const statement = `${name} ${action}.`;
+      const mode = (n - 1) % 3;
+      if (mode === 0) {
+        return {
+          q: `[Câu & dấu câu #${n}] Câu kể “${statement.slice(0, -1)}” kết thúc bằng dấu nào?`,
+          ...makeChoices('.', ['?', '!', ',']),
+          ex: 'Câu kể này kết thúc bằng dấu chấm.'
+        };
+      }
+      if (mode === 1) {
+        return {
+          q: `[Câu & dấu câu #${n}] Dòng nào viết đúng đầu câu và dấu câu?`,
+          ...makeChoices(statement, [`${name.toLowerCase()} ${action}.`, `${name} ${action}?`, `${action} ${name}.`]),
+          ex: `Đầu câu viết hoa và câu kể kết thúc bằng dấu chấm: “${statement}”`
+        };
+      }
+      const question = `${name} ${action} phải không?`;
+      return {
+        q: `[Câu & dấu câu #${n}] Chọn cách viết đúng cho câu hỏi.`,
+        ...makeChoices(question, [`${name.toLowerCase()} ${action} phải không?`, `${name} ${action} phải không.`, `${name} ${action}.`]),
+        ex: `Câu hỏi “${question}” kết thúc bằng dấu hỏi.`
+      };
     }
 
     const ch = makeChoices(item.word, letters.map(x => x.word));
@@ -775,6 +885,142 @@
     return [...values].map(value => `${value} ${unit}`);
   }
 
+  /** Generates a school-oriented Vietnamese question for a topic and index. */
+  function genDoanThiDiemVietnameseQuestion(topicKey, n) {
+    const prefix = '[Đoàn Thị Điểm - Luyện tập Tiếng Việt]';
+
+    if (topicKey === 'dtd_viet_doc_hieu') {
+      const names = ['Bé Lan', 'Bạn Nam', 'Bé Mai', 'Bạn Bình', 'Bé An', 'Bạn Chi', 'Em Hà', 'Minh'];
+      const situations = [
+        { clue: 'thấy đất trong chậu đã khô', action: 'lấy bình tưới cây', reason: 'đất khô nên cây cần nước', quality: 'biết chăm sóc cây' },
+        { clue: 'thấy bạn làm rơi bút', action: 'nhặt bút đưa lại cho bạn', reason: 'bạn đang cần tìm chiếc bút', quality: 'biết quan tâm đến bạn' },
+        { clue: 'nghe tiếng trống báo vào lớp', action: 'xếp sách rồi vào lớp', reason: 'đã đến giờ học', quality: 'đúng giờ và ngăn nắp' },
+        { clue: 'thấy trời bắt đầu mưa', action: 'mặc áo mưa', reason: 'cần giữ cơ thể khô ráo', quality: 'biết tự bảo vệ mình' },
+        { clue: 'thấy bạn quên mang thước', action: 'cho bạn mượn thước', reason: 'bạn cần thước để học', quality: 'sẵn lòng giúp đỡ' },
+        { clue: 'thấy sân có nhiều lá rụng', action: 'cùng mẹ quét sân', reason: 'muốn giữ sân sạch sẽ', quality: 'chăm chỉ và biết giúp việc nhà' },
+        { clue: 'thấy em nhỏ chưa cài được cúc áo', action: 'giúp em cài cúc áo', reason: 'em nhỏ đang cần giúp đỡ', quality: 'yêu thương em nhỏ' },
+        { clue: 'thấy vòi nước chưa khóa', action: 'khóa vòi nước lại', reason: 'muốn tiết kiệm nước', quality: 'biết tiết kiệm nước' }
+      ];
+      const storyIndex = Math.floor((n - 1) / 3);
+      const name = names[storyIndex % names.length];
+      const situation = situations[Math.floor(storyIndex / names.length) % situations.length];
+      const passage = `${name} ${situation.clue}. ${name} ${situation.action}.`;
+      const mode = (n - 1) % 3;
+      const prompts = [
+        {
+          question: `Vì sao ${name} ${situation.action}?`,
+          answer: situation.reason,
+          choices: situations.map(item => item.reason),
+          explanation: `${name} ${situation.action} vì ${situation.reason}.`
+        },
+        {
+          question: `${name} đã làm gì?`,
+          answer: situation.action,
+          choices: situations.map(item => item.action),
+          explanation: `Trong đoạn, ${name} ${situation.action}.`
+        },
+        {
+          question: `Việc làm của ${name} cho thấy điều gì?`,
+          answer: situation.quality,
+          choices: situations.map(item => item.quality),
+          explanation: `Đó là việc làm thể hiện ${situation.quality}.`
+        }
+      ][mode];
+      return {
+        q: `${prefix} [Đọc hiểu #${n}] Đọc: “${passage}” ${prompts.question}`,
+        ...makeChoices(prompts.answer, prompts.choices),
+        ex: prompts.explanation
+      };
+    }
+
+    if (topicKey === 'dtd_viet_tu_cau') {
+      const people = ['Bé Lan', 'Bạn Nam', 'Mẹ', 'Bố', 'Cô giáo', 'Em', 'Bé Mai', 'Bạn Bình'];
+      const activities = [
+        { verb: 'đọc', objects: ['sách', 'truyện', 'bài thơ'] },
+        { verb: 'tưới', objects: ['cây', 'hoa', 'luống rau'] },
+        { verb: 'xếp', objects: ['đồ chơi', 'quần áo', 'sách vở'] },
+        { verb: 'vẽ', objects: ['bức tranh', 'bông hoa', 'ngôi nhà'] },
+        { verb: 'nhặt', objects: ['chiếc bút', 'lá rụng', 'vỏ bánh'] }
+      ];
+      const sentenceIndex = Math.floor((n - 1) / 3);
+      const person = people[sentenceIndex % people.length];
+      const activity = activities[Math.floor(sentenceIndex / people.length) % activities.length];
+      const object = activity.objects[sentenceIndex % activity.objects.length];
+      const sentence = `${person} ${activity.verb} ${object}.`;
+      const mode = (n - 1) % 3;
+
+      if (mode === 0) {
+        return {
+          q: `${prefix} [Câu #${n}] Dòng nào sắp xếp từ thành câu đúng?`,
+          ...makeChoices(sentence, [
+            `${activity.verb} ${person} ${object}.`,
+            `${person} ${object} ${activity.verb}.`,
+            `${person.toLowerCase()} ${activity.verb} ${object}?`
+          ]),
+          ex: `Câu đúng là “${sentence}”`
+        };
+      }
+      if (mode === 1) {
+        const distractors = activities.flatMap(item => item.objects).filter(value => value !== object);
+        return {
+          q: `${prefix} [Từ ngữ #${n}] Điền từ phù hợp: “${person} ${activity.verb} ...”`,
+          ...makeChoices(object, distractors),
+          ex: `Cụm từ đúng là “${activity.verb} ${object}”.`
+        };
+      }
+      return {
+        q: `${prefix} [Dấu câu #${n}] Câu nào viết đúng chính tả và dấu câu?`,
+        ...makeChoices(sentence, [
+          `${person.toLowerCase()} ${activity.verb} ${object}.`,
+          `${person} ${activity.verb} ${object}?`,
+          `${object} ${person} ${activity.verb}.`
+        ]),
+        ex: 'Đầu câu viết hoa, từ ngữ theo đúng trật tự và câu kể kết thúc bằng dấu chấm.'
+      };
+    }
+
+    if (topicKey === 'dtd_viet_chinh_ta') {
+      const entries = [
+        ['kẹo', 'k'], ['kéo', 'k'], ['kính', 'k'], ['kim', 'k'],
+        ['cá', 'c'], ['cam', 'c'], ['cò', 'c'], ['cua', 'c'],
+        ['gà', 'g'], ['gỗ', 'g'], ['gạo', 'g'], ['gùi', 'g'],
+        ['ghế', 'gh'], ['ghim', 'gh'], ['ghi', 'gh'], ['ghé', 'gh'],
+        ['ngô', 'ng'], ['ngủ', 'ng'], ['ngà', 'ng'], ['ngọn', 'ng'],
+        ['nghỉ', 'ngh'], ['nghe', 'ngh'], ['nghề', 'ngh'], ['nghé', 'ngh']
+      ].map(([word, onset]) => {
+        const rest = word.slice(onset.length);
+        const wrongOnset = { k: 'c', c: 'k', g: 'gh', gh: 'g', ng: 'ngh', ngh: 'ng' }[onset];
+        return { word, onset, rest, wrong: `${wrongOnset}${rest}` };
+      });
+      const entry = entries[(n - 1) % entries.length];
+      const mode = Math.floor((n - 1) / entries.length) % 5;
+      const variants = [
+        `Chọn cách viết đúng: “${entry.word}” hay “${entry.wrong}”?`,
+        'Từ nào được viết đúng chính tả?',
+        `Điền âm đầu vào chỗ trống “__${entry.rest}”.`,
+        `Chọn từ có âm đầu “${entry.onset}” và được viết đúng.`,
+        `Từ “${entry.wrong}” cần sửa thành từ nào?`
+      ];
+      const correct = mode === 2 ? entry.onset : entry.word;
+      const choices = mode === 0
+        ? [entry.wrong]
+        : mode === 2
+          ? ['c', 'k', 'g', 'gh', 'ng', 'ngh']
+          : mode === 3
+            ? entries.filter(item => item.onset !== entry.onset).map(item => item.word)
+            : mode === 4
+              ? [entry.wrong, ...entries.filter(item => item.word !== entry.word).map(item => item.wrong)]
+              : entries.filter(item => item.word !== entry.word).map(item => item.wrong);
+      return {
+        q: `${prefix} [Chính tả #${n}] ${variants[mode]}`,
+        ...makeChoices(correct, choices.filter(value => value !== correct), mode === 0 ? 2 : 4),
+        ex: `Từ đúng là “${entry.word}”, viết với âm đầu “${entry.onset}”.`
+      };
+    }
+
+    return null;
+  }
+
   /** Generates a Đoàn Thị Điểm practice question for the requested topic and index. */
   function genDoanThiDiemQuestion(topicKey, n) {
     const prefix = '[Đoàn Thị Điểm - Luyện tập]';
@@ -1034,6 +1280,7 @@
     return null;
   }
 
+  /** Expands topic banks with unique generated questions and builds mixed exams. */
   document.addEventListener('DOMContentLoaded', () => {
     const bank = window.SUBJECT_BANK;
     const subj = document.body.dataset.subject || 'vi';
@@ -1051,14 +1298,18 @@
         ? 120
         : subj === 'iq'
           ? (IQ_ADDED_PER_TOPIC[key] || 0)
-          : TARGET_ADDED_PER_TOPIC;
+          : subj === 'vi' || subj === 'vietnamese'
+            ? (VI_ADDED_PER_TOPIC[key] || TARGET_ADDED_PER_TOPIC)
+            : TARGET_ADDED_PER_TOPIC;
       let counter = 1;
       const maxAttempts = subj === 'iq' ? Math.max(targetAdded * 20, targetAdded + 100) : 25000;
       while (added < targetAdded && counter < maxAttempts) {
         let qObj = null;
         const questionNumber = counter;
         if (key.indexOf('dtd_') === 0) {
-          qObj = genDoanThiDiemQuestion(key, counter);
+          qObj = subj === 'vi' || subj === 'vietnamese'
+            ? genDoanThiDiemVietnameseQuestion(key, counter)
+            : genDoanThiDiemQuestion(key, counter);
         } else if (subj === 'math') qObj = genMathQuestion(key, counter);
         else if (subj === 'vietnamese' || subj === 'vi') qObj = genVietnameseQuestion(key, counter);
         else if (subj === 'english' || subj === 'en') qObj = genEnglishQuestion(key, counter);

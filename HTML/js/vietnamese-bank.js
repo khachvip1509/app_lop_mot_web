@@ -152,5 +152,77 @@ window.SUBJECT_BANK = {
       { "q": "Từ 'chạy' trong câu nào dưới đây KHÔNG chỉ hoạt động của con người hay con vật?", "a": ["Bé chạy tung tăng trên sân.", "Chú chó chạy theo bóng.", "Đồng hồ chạy rất đúng giờ.", "Ngựa chạy phi nước đại."], "ok": 2, "ex": "'Đồng hồ chạy' là nghĩa chuyển chỉ hoạt động của máy móc, không phải bước chạy bằng chân." },
       { "q": "Giải câu đố: 'Quả gì không ở trên cây / Mà lại bay bổng trên mây bầu trời?'", "a": ["Quả bóng bay", "Quả bưởi", "Quả na", "Quả khế"], "ok": 0, "ex": "Quả bóng bay không mọc trên cây mà bay được trên trời." }
     ]
+  },
+  "gdpt_reading": {
+    "name": "GDPT 2018 · Đọc hiểu đoạn ngắn",
+    "icon": "📖",
+    "desc": "Đọc đoạn ngắn, nhận biết nhân vật, hoạt động, thời gian và nơi chốn.",
+    "questions": [
+      { "q": "Đọc: “Bé Na tưới cây trong vườn.” Ai tưới cây?", "a": ["Bé Na", "Mẹ", "Cô giáo", "Bạn Nam"], "ok": 0, "ex": "Bé Na là người đang tưới cây." },
+      { "q": "Đọc: “Sáng nay, Minh đến lớp sớm.” Minh đến lớp vào lúc nào?", "a": ["Sáng nay", "Buổi tối", "Ngày mai", "Buổi trưa"], "ok": 0, "ex": "Câu văn cho biết Minh đến lớp vào sáng nay." },
+      { "q": "Đọc: “Chim sâu đậu trên cành cây.” Chim sâu ở đâu?", "a": ["Trên cành cây", "Dưới ao", "Trong chiếc hộp", "Ngoài cổng"], "ok": 0, "ex": "Chim sâu đậu trên cành cây." },
+      { "q": "Đọc: “Mẹ gấp quần áo rồi xếp vào tủ.” Mẹ làm gì?", "a": ["Gấp quần áo", "Tưới hoa", "Đọc truyện", "Quét sân"], "ok": 0, "ex": "Mẹ gấp quần áo rồi xếp vào tủ." }
+    ]
+  },
+  "gdpt_tu_ngu": {
+    "name": "GDPT 2018 · Từ ngữ theo chủ điểm",
+    "icon": "🧺",
+    "desc": "Nhận biết từ chỉ người, vật, hoạt động và đặc điểm quen thuộc.",
+    "questions": [
+      { "q": "Từ nào chỉ hoạt động?", "a": ["nhảy", "cái bàn", "màu đỏ", "con mèo"], "ok": 0, "ex": "“Nhảy” là từ chỉ hoạt động." },
+      { "q": "Từ nào chỉ đặc điểm?", "a": ["xinh", "chạy", "quyển vở", "bạn Lan"], "ok": 0, "ex": "“Xinh” nêu đặc điểm." },
+      { "q": "Từ nào chỉ đồ vật trong lớp học?", "a": ["thước kẻ", "bơi", "hiền", "con thỏ"], "ok": 0, "ex": "Thước kẻ là đồ vật thường dùng trong lớp học." },
+      { "q": "Từ nào chỉ người?", "a": ["cô giáo", "bông hoa", "đọc sách", "vàng"], "ok": 0, "ex": "“Cô giáo” là từ chỉ người." }
+    ]
+  },
+  "gdpt_cau": {
+    "name": "GDPT 2018 · Nói và viết câu",
+    "icon": "✍️",
+    "desc": "Viết hoa đầu câu, chọn dấu câu và nhận biết câu đủ ý.",
+    "questions": [
+      { "q": "Câu nào được viết đúng?", "a": ["Bé đọc sách.", "bé đọc sách.", "Bé đọc sách?", "đọc sách bé."], "ok": 0, "ex": "Đầu câu viết hoa, cuối câu kể dùng dấu chấm." },
+      { "q": "Cuối câu hỏi “Bạn tên là gì” cần dùng dấu nào?", "a": ["?", ".", ",", ":"], "ok": 0, "ex": "Câu hỏi kết thúc bằng dấu hỏi." },
+      { "q": "Câu nào kể về một hoạt động?", "a": ["Nam đang vẽ tranh.", "Nam có phải đang vẽ không?", "Ôi, bức tranh đẹp quá!", "Bức tranh của ai?"], "ok": 0, "ex": "“Nam đang vẽ tranh.” là câu kể một hoạt động." },
+      { "q": "Chọn câu đủ ý.", "a": ["Mèo con ngủ trên ghế.", "Mèo con trên.", "Ngủ trên chiếc.", "Ghế ở con mèo."], "ok": 0, "ex": "Câu “Mèo con ngủ trên ghế.” có ý trọn vẹn." }
+    ]
+  },
+  "dtd_viet_doc_hieu": {
+    "name": "[Đoàn Thị Điểm] Đọc hiểu & suy luận",
+    "icon": "🏫",
+    "school": "doanthidiem",
+    "badge": "Đoàn Thị Điểm",
+    "desc": "Bài luyện tự biên soạn: tìm chi tiết, trình tự và suy luận đơn giản.",
+    "questions": [
+      { "q": "Đọc: “Trời vừa tạnh mưa, Bin mang áo mưa treo lên móc.” Vì sao Bin treo áo mưa?", "a": ["Áo mưa vừa được dùng sau cơn mưa", "Bin muốn đi ngủ", "Áo mưa là đồ chơi", "Trời đang nắng gắt"], "ok": 0, "ex": "Trời vừa tạnh mưa nên Bin cất chiếc áo mưa vừa dùng." },
+      { "q": "Đọc: “Mai rửa tay, ngồi vào bàn rồi mới ăn cơm.” Việc nào Mai làm trước?", "a": ["Rửa tay", "Ăn cơm", "Dọn bàn", "Đi ngủ"], "ok": 0, "ex": "Mai rửa tay trước khi ngồi vào bàn ăn." },
+      { "q": "Đọc: “Nam thấy chậu cây khô đất nên lấy bình tưới nước.” Nam tưới cây vì sao?", "a": ["Đất trong chậu khô", "Cây đang ra quả", "Nam muốn rửa bình", "Trời đang mưa"], "ok": 0, "ex": "Nam nhận ra đất khô nên tưới nước cho cây." },
+      { "q": "Đọc: “Lan nhặt chiếc bút dưới sàn và đưa cho bạn.” Lan đã làm việc gì tốt?", "a": ["Nhặt và trả bút cho bạn", "Giấu chiếc bút", "Vẽ lên bàn", "Mang bút về nhà"], "ok": 0, "ex": "Lan nhặt được bút và đưa lại cho bạn." }
+    ]
+  },
+  "dtd_viet_tu_cau": {
+    "name": "[Đoàn Thị Điểm] Luyện từ & câu",
+    "icon": "🧠",
+    "school": "doanthidiem",
+    "badge": "Đoàn Thị Điểm",
+    "desc": "Bài luyện tự biên soạn: chọn từ phù hợp, sửa câu và sắp xếp ý.",
+    "questions": [
+      { "q": "Chọn từ phù hợp: “Bạn Hà rất ... nên luôn giúp đỡ mọi người.”", "a": ["tốt bụng", "cái bàn", "nhảy dây", "màu xanh"], "ok": 0, "ex": "“Tốt bụng” nêu đặc điểm phù hợp với việc hay giúp đỡ mọi người." },
+      { "q": "Sắp xếp thành câu đúng: “chăm sóc / Bé / cây non”", "a": ["Bé chăm sóc cây non.", "Chăm sóc bé cây non.", "Cây non bé chăm.", "Bé cây chăm sóc non."], "ok": 0, "ex": "Câu đúng là “Bé chăm sóc cây non.”" },
+      { "q": "Từ nào có thể điền vào chỗ trống: “Đàn chim ... trên bầu trời.”", "a": ["bay", "xanh", "quyển", "ngoan"], "ok": 0, "ex": "“Bay” là hoạt động phù hợp với đàn chim." },
+      { "q": "Câu nào dùng dấu câu phù hợp?", "a": ["Bạn đã chuẩn bị sách chưa?", "Bạn đã chuẩn bị sách chưa.", "Bạn đã chuẩn bị sách chưa,", "Bạn đã chuẩn bị sách chưa:"], "ok": 0, "ex": "Đây là câu hỏi nên kết thúc bằng dấu hỏi." }
+    ]
+  },
+  "dtd_viet_chinh_ta": {
+    "name": "[Đoàn Thị Điểm] Chính tả & âm vần",
+    "icon": "🔎",
+    "school": "doanthidiem",
+    "badge": "Đoàn Thị Điểm",
+    "desc": "Bài luyện tự biên soạn: phân biệt c/k, g/gh, ng/ngh qua từ quen thuộc.",
+    "questions": [
+      { "q": "Từ nào viết đúng chính tả?", "a": ["cái kẹo", "kái kẹo", "cái cẹo", "kái cẹo"], "ok": 0, "ex": "“Cái kẹo” viết c trong “cái” và k trong “kẹo”." },
+      { "q": "Điền âm đầu đúng: “...ế gỗ”", "a": ["gh", "g", "ng", "ngh"], "ok": 0, "ex": "Trước chữ e, ê, i thường viết gh: “ghế”." },
+      { "q": "Từ nào viết đúng?", "a": ["nghỉ ngơi", "ngỉ ngơi", "nghĩ ngơi", "ngi nghỉ"], "ok": 0, "ex": "“Nghỉ ngơi” viết ngh trước i." },
+      { "q": "Chọn từ viết đúng để hoàn thành câu: “Bé ... cá cho mèo.”", "a": ["cho", "kho", "gho", "ngho"], "ok": 0, "ex": "“Cho cá” viết với âm đầu ch." }
+    ]
   }
 };
